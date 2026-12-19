@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219n</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219p</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -417,7 +417,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1219n';
+const VER='1219p';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -598,7 +598,12 @@ function markCells(){document.querySelectorAll('#tbl td,#dtbl td,#otbl td,#mtbl 
 function openCell(sel){const el=document.querySelector(sel);if(!el)return;EDITING=sel;el.closest('td').classList.add('editing');el.focus();try{el.select()}catch(e){}}
 document.addEventListener('click',e=>{const td=e.target.closest('td.ce');if(!td||td.classList.contains('editing')||e.target.closest('button'))return;
  const el=td.querySelector(':scope>input.in'),sel=cellSel(el);if((td.closest('#statV')||td.closest('#matV'))&&!USER){login(()=>openCell(sel));return}openCell(sel)});
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input.in'))EDITING=null},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
+ const isCell=t.matches('input.in'),isTent=t.matches('.tsheet input[data-id]'),isNote=t.id==='noteE';
+ if(isCell||isTent||isNote){const old=isNote?String(D.note||''):String(t.defaultValue==null?'':t.defaultValue),nw=String(t.value);
+  if(old.trim()!==nw.trim()){const sh=v=>{v=v.trim();return v===''?'(빈칸)':(v.length>40?v.slice(0,40)+'…':v)};
+   if(!confirm('「'+sh(old)+'」 → 「'+sh(nw)+'」\n이대로 저장할까요?')){e.stopImmediatePropagation();e.stopPropagation();t.value=old;if(isCell){EDITING=null;const td=t.closest('td');if(td)td.classList.remove('editing')}toast('바꾸지 않았어요');return}}}
+ if(isCell)EDITING=null},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(!t.matches||!t.matches('input.in'))return;setTimeout(()=>{if(EDITING===cellSel(t)&&document.activeElement!==t){EDITING=null}const td=t.closest('td');if(td&&!EDITING)td.classList.remove('editing')},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.matches&&e.target.matches('input.in')){EDITING=null;e.target.closest('td').classList.remove('editing');render();renderOrd()}});
 function render(){const R=rows(),T=totals(R);renderKPI(R,T);renderTable(R,T);renderChart(R);renderDays(R);markCells();
