@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1219p</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1220a</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -392,6 +392,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <button type="button" class="tbtn" id="oOffB">📥 오프라인 명단 엑셀 불러오기</button><input type="file" id="oOffF" accept=".xlsx,.xls,.csv" hidden>
    <button type="button" class="tbtn" id="oAddB">+ 오프라인 주문 추가</button>
    <button type="button" class="tbtn" id="oUndo" disabled>↩ 되돌리기</button>
+   <button type="button" class="tbtn" id="oRest">🗂 백업 복원</button>
    <span class="osp"></span>
    <select id="oCh" aria-label="채널"><option value="">전체 채널</option><option value="on">온라인</option><option value="off">오프라인</option></select>
    <select id="oPk" aria-label="픽업"><option value="">픽업 전체</option><option value="no">미픽업만</option><option value="yes">픽업 완료만</option></select>
@@ -417,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1219p';
+const VER='1220a';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -746,14 +747,24 @@ function parseList(A,needCh){
 $('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
 $('#oOffB').onclick=()=>{$('#oOffF').value='';$('#oOffF').click()};
 $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
- ensureKeys();const old={};OON.list.forEach(o=>(old[o.k]=old[o.k]||[]).push(o));let kept=0;
- r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m};const q=old[n.k],o=q&&q.shift();if(!o)return;let any=0;
-  ['n','t','m','h'].forEach(f=>{const ov=o[f]==null?'':String(o[f]);if(!ov)return;const edited=o.x?ov!==String(o.x[f]==null?'':o.x[f]):(f!=='h'&&ov!==String(n[f]==null?'':n[f]));if(edited){n[f]=o[f];any=1}});if(any)kept++});
- const gone=Object.values(old).reduce((x,q)=>x+q.length,0);
- OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(gone?' · 엑셀에 없어 빠진 주문 '+gone+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+ ensureKeys();const S=v=>v==null?'':String(v).trim(),itm=o=>itemId(o.p)||hoKey(o.p);
+ const sig2=(o,h)=>[S(o.ch),itm(o),N(o.q),S(o.d),S(h)].join('|'),sig3=o=>[itm(o),N(o.q),S(o.d)].join('|');
+ const pool=OON.list.map(o=>({o,used:false}));const idx=(fn)=>{const m={};pool.forEach(x=>{if(x.used)return;const k=fn(x.o);(m[k]=m[k]||[]).push(x)});return m};
+ r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m}});
+ const pair=new Map();const pass=(kn,ko)=>{const m=idx(ko);r.out.forEach(n=>{if(pair.has(n))return;const q=m[kn(n)];if(!q)return;const x=q.find(y=>!y.used);if(!x)return;x.used=true;pair.set(n,x.o)})};
+ pass(n=>n.k,o=>o.k);                                  // 1) 같은 주문번호
+ pass(n=>sig2(n,n.h),o=>sig2(o,o.x?o.x.h:o.h));        // 2) 채널·케이크·수량·날짜·시간이 같은 주문
+ pass(n=>sig3(n)+'|'+S(n.ch),o=>sig3(o)+'|'+S(o.ch));  // 3) 채널·케이크·수량·날짜가 같은 주문
+ let kept=0;const PK2=Object.assign({},PK);
+ pair.forEach((o,n)=>{let any=0;['n','t','m','h'].forEach(f=>{const ov=S(o[f]);if(!ov)return;const edited=o.x?ov!==S(o.x[f]):(f!=='h'&&ov!==S(n[f]));if(edited){n[f]=o[f];any=1}});if(any)kept++;if(o.k!==n.k&&PK2[o.k]){PK2[n.k]=PK2[o.k];delete PK2[o.k]}});
+ const gone=pool.filter(x=>!x.used).map(x=>x.o),goneEd=gone.filter(o=>S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)):(S(o.n)||S(o.t))));
+ if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)\n· 직접 적은 내용 유지 '+kept+'건\n· 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n\n⚠ 빠지는 주문 중 '+goneEd.length+'건에는 이름·연락처·비고가 적혀 있어요.':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
+  if(!confirm(msg)){toast('반영하지 않았어요');return}}
+ bak('엑셀 반영 전');PK=PK2;try{localStorage.setItem(PK_K,JSON.stringify(PK))}catch(e){}
+ OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
-$('#oUndo').onclick=undo;
+$('#oUndo').onclick=undo;$('#oRest').onclick=()=>openRestore();
 $('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('#fP').focus()};
 $('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
  OOFF.push({k:'f'+Date.now(),ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:$('#fH').value,m:$('#fM').value.trim(),off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH','fM'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
@@ -908,14 +919,31 @@ function histPush(){if(UNDOING)return;if(PREV&&PREV!==snapNow()){HIST.push(PREV)
 function undoBtn(){const b=$('#oUndo');if(b){b.disabled=!HIST.length;b.textContent='↩ 되돌리기'+(HIST.length?' ('+HIST.length+')':'')}}
 function undo(){if(!HIST.length){toast('되돌릴 내용이 없어요');return}const o=JSON.parse(HIST.pop());UNDOING=true;OON=o.on;OOFF=o.off;PK=o.pk||{};
  try{localStorage.setItem(HIST_K,JSON.stringify(HIST))}catch(e){}lset(OK_ON,OON);lset(OK_OFF,OOFF);lset(PK_K,PK);UNDOING=false;PREV=snapNow();renderOrd();undoBtn();toast('한 단계 되돌렸어요')}
-function onLocalChange(){histPush();try{localStorage.setItem(AT_K,String(Date.now()))}catch(e){}clearTimeout(pushT);pushT=setTimeout(pushOrd,700)}
+const BAK_K='xmbot_bak_'+YEAR;
+function bakList(){try{return JSON.parse(localStorage.getItem(BAK_K)||'[]')}catch(e){return[]}}
+function bak(why){try{if(!OON.list.length&&!OOFF.length)return;const sn=snapNow(),L=bakList();if(L.length&&L[L.length-1].s===sn)return;L.push({t:Date.now(),w:why||'',s:sn});while(L.length>8)L.shift();
+ for(;;){try{localStorage.setItem(BAK_K,JSON.stringify(L));break}catch(e){if(L.length<=1)break;L.shift()}}}catch(e){console.warn(e)}}
+bak('앱을 열 때');   // 다른 기기 내용이 덮어쓰기 전에, 이 기기에 있던 명단을 먼저 남겨요
+function snapInfo(sn){try{const o=JSON.parse(sn),on=(o.on&&o.on.list)||[],off=o.off||[];return{on:on.length,off:off.length,nm:on.filter(x=>String(x.n||'').trim()).length,tel:on.concat(off).filter(x=>String(x.t||'').trim()).length,memo:on.concat(off).filter(x=>String(x.m||'').trim()).length,pk:Object.keys(o.pk||{}).length}}catch(e){return null}}
+function openRestore(){const items=[];bakList().forEach(b=>items.push({t:b.t,w:b.w||'백업',s:b.s}));HIST.forEach((h,i)=>items.push({t:0,w:'되돌리기 '+(HIST.length-i)+'단계 전',s:h}));
+ items.reverse();const cur=snapInfo(snapNow());const m=document.createElement('div');m.className='modal';
+ const line=x=>'온라인 '+x.on+'건(이름 '+x.nm+') · 오프라인 '+x.off+'건 · 연락처 '+x.tel+' · 비고 '+x.memo+' · 픽업 '+x.pk;
+ const tm=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ m.innerHTML='<div class="mbox" style="max-width:560px;max-height:86vh;overflow:auto"><h3>🗂 백업 복원</h3><p style="text-align:left;font-size:13px;color:var(--mute);margin:0 0 8px">이 기기에 남아 있는 예전 명단이에요. 「이름」·「연락처」 숫자가 많은 것이 손님 정보가 들어 있던 때예요.</p>'+
+  '<div style="text-align:left;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px"><b>지금</b><br>'+line(cur)+'</div>'+
+  (items.length?items.map((it,i)=>{const x=snapInfo(it.s);return x?'<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--panel2);color:var(--ink);cursor:pointer"><b>'+esc(it.w)+(it.t?' · '+tm(it.t):'')+'</b><br>'+line(x)+'</button>':''}).join(''):'<p>이 기기에는 남아 있는 백업이 없어요.</p>')+
+  '<div class="mrow"><button type="button" class="p" id="rsC">닫기</button></div></div>';
+ document.body.appendChild(m);m.querySelector('#rsC').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m){m.remove();return}const b=e.target.closest('button[data-i]');if(!b)return;const it=items[+b.dataset.i];
+  if(!confirm('이 백업으로 명단을 되돌릴까요?\n(지금 명단은 되돌리기에 남아요)'))return;const o=JSON.parse(it.s);bak('복원 전');OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};lset(OK_ON,OON);lset(OK_OFF,OOFF);lset(PK_K,PK);m.remove();renderOrd();toast('백업으로 되돌렸어요')})}
+function onLocalChange(){histPush();try{localStorage.setItem('xmbot_dirty','1')}catch(e){}try{localStorage.setItem(AT_K,String(Date.now()))}catch(e){}clearTimeout(pushT);pushT=setTimeout(pushOrd,700)}
 async function pushOrd(){if(!OKEY||!ORD_REF)return;if(!USER){renderSyncBar();return}
- try{const at=localAt()||Date.now();const e=await enc({on:OON,off:OOFF,pk:PK});await ORD_REF.set({iv:e.iv,ct:e.ct,at});renderSyncBar()}catch(err){console.warn(err);toast('명단을 공유 저장하지 못했어요')}}
+ try{const at=localAt()||Date.now();const e=await enc({on:OON,off:OOFF,pk:PK});await ORD_REF.set({iv:e.iv,ct:e.ct,at});try{localStorage.removeItem('xmbot_dirty')}catch(e){}renderSyncBar()}catch(err){console.warn(err);toast('명단을 공유 저장하지 못했어요')}}
 async function onRemote(d,first){REMOTE=d;if(!d||!d.ct){if(first&&OKEY&&(OON.list.length||OOFF.length))pushOrd();renderSyncBar();return}
  if(!OKEY){renderSyncBar();return}
  if(N(d.at)===localAt()&&!first){renderSyncBar();return}
- if(first&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
- try{const o=await dec(d);OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};histPush();
+ let dirty=false;try{dirty=localStorage.getItem('xmbot_dirty')==='1'}catch(e){}
+ if(first&&dirty&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
+ try{const o=await dec(d);if(PREV===null)PREV=snapNow();bak('다른 기기 내용 받기 전');OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};histPush();
   localStorage.setItem(OK_ON,JSON.stringify(OON));localStorage.setItem(OK_OFF,JSON.stringify(OOFF));localStorage.setItem(PK_K,JSON.stringify(PK));localStorage.setItem(AT_K,String(N(d.at)));
   if(!EDITING)renderOrd()}catch(e){console.warn(e);SYNC_BAD=true}
  renderSyncBar()}
