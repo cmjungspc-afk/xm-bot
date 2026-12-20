@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1220b</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1220c</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1220b';
+const VER='1220c';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -764,6 +764,7 @@ $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('
  OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+$('#ordV').addEventListener('click',e=>{if(USER||!OKEY||!REMOTE||!REMOTE.ct)return;if(e.target.closest('.pk,.xb,td.ce,#oAddB,#oOnB,#oOffB,#oUndo,#oRest,#chkFix,#fOk')){e.stopPropagation();e.preventDefault();toast('보기 전용이에요. 고치려면 로그인해 주세요');login(()=>renderOrd())}},true);
 $('#oUndo').onclick=undo;$('#oRest').onclick=()=>openRestore();
 $('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('#fP').focus()};
 $('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
@@ -908,7 +909,10 @@ async function importKey(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM'
 async function ordKeyFromPw(pw){try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode('xmbot-orders-'+YEAR),iterations:150000,hash:'SHA-256'},base,256);
  try{localStorage.setItem(KEY_K,b64(bits))}catch(e){}OKEY=await importKey(bits);SYNC_BAD=false;await onRemote(REMOTE,true)}catch(e){console.warn(e)}}
-(async()=>{try{const s=localStorage.getItem(KEY_K);if(s)OKEY=await importKey(ub64(s))}catch(e){}})();
+let VIEWLINK=false;
+(function(){const m=location.hash.match(/^#k=([\w-]{40,48})$/);if(!m)return;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';if(ub64(b).length!==32)return;localStorage.setItem(KEY_K,b);localStorage.setItem('xmbot_view','ord');VIEWLINK=true}catch(e){}
+ history.replaceState(null,'',location.pathname+location.search)})();
+(async()=>{try{const s=localStorage.getItem(KEY_K);if(s)OKEY=await importKey(ub64(s));if(VIEWLINK&&OKEY){await onRemote(REMOTE,true);toast('주문 명단을 볼 수 있어요 (보기 전용)')}}catch(e){}})();
 async function enc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},OKEY,new TextEncoder().encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
 async function dec(e){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},OKEY,ub64(e.ct));return JSON.parse(new TextDecoder().decode(pt))}
 const localAt=()=>N(localStorage.getItem(AT_K));
@@ -960,10 +964,10 @@ async function onRemote(d,first){REMOTE=d;if(!d||!d.ct){if(first&&OKEY&&(OON.lis
 function renderSyncBar(){const el=$('#oSync');if(!el)return;
  if(!OKEY){el.className='osync warn';el.innerHTML='🔐 이 기기는 아직 공유 명단을 못 열어요. <button type="button" class="tbtn" id="oLogin">관리자 비밀번호로 열기</button>';$('#oLogin').onclick=()=>login();return}
  if(SYNC_BAD){el.className='osync warn';el.innerHTML='⚠ 공유 명단을 못 열었어요 (관리자 비밀번호가 바뀌었나요?) <button type="button" class="tbtn" id="oLogin">다시 열기</button>';$('#oLogin').onclick=()=>login();return}
- if(!USER){el.className='osync warn';el.innerHTML='공유 명단을 보는 중이에요. 고친 내용을 다른 기기에도 보내려면 <button type="button" class="tbtn" id="oLogin">로그인</button>';$('#oLogin').onclick=()=>login(pushOrd);return}
- const at=N(REMOTE&&REMOTE.at)||localAt(),t=at?new Date(at):null;el.className='osync ok';el.textContent='🔄 모든 기기와 함께 보는 명단이에요'+(t?' · 마지막 저장 '+(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):'')}
+ if(!USER){el.className='osync warn';el.innerHTML='👀 <b>보기 전용</b>이에요. 픽업 체크나 수정을 하려면 <button type="button" class="tbtn" id="oLogin">로그인</button>';$('#oLogin').onclick=()=>login(()=>{renderOrd()});return}
+ const at=N(REMOTE&&REMOTE.at)||localAt(),t=at?new Date(at):null;el.className='osync ok';el.innerHTML='🔄 모든 기기와 함께 보는 명단이에요'+(t?' · 마지막 저장 '+(t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'):'')+' <button type="button" class="tbtn" id="oShare" style="margin-left:auto">🔗 보기 전용 링크 복사</button>';$('#oShare').onclick=async()=>{const k=(localStorage.getItem(KEY_K)||'').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(!k){toast('먼저 로그인해 주세요');return}if(!confirm('이 링크를 받은 사람은 로그인 없이 주문 명단(손님 이름·연락처)을 볼 수 있어요.\n필요한 직원에게만 따로 보내 주세요.\n\n링크를 복사할까요?'))return;const u='https://cmjungspc-afk.github.io/xm-bot/#k='+k;try{await navigator.clipboard.writeText(u);toast('보기 전용 링크를 복사했어요')}catch(e){prompt('이 링크를 복사하세요',u)}}}
 if(DB){ORD_REF=DB.doc(ORD_DOC);ORD_REF.onSnapshot(sn=>{const first=REMOTE===null;onRemote(sn.exists?sn.data():{},first)},e=>console.warn(e))}
-addEventListener('hashchange',()=>{if(/^#(add|off)=/.test(location.hash))location.reload()});
+addEventListener('hashchange',()=>{if(/^#(add|off|k)=/.test(location.hash))location.reload()});
 // 링크로 오프라인 주문 추가: #add=<base64url(JSON {id, rows:[[상품,수량,이름,연락처,요청일,시간,비고],...]})>
 let PEND_ADD=null;
 let AUTH_READY=false;
@@ -1017,7 +1021,7 @@ try{const vv=localStorage.getItem('xmbot_view');if(vv==='ord'||vv==='tent'||vv==
   const go=()=>{if(document.hidden)return;if(k>=list.length){if(!auto)toast('자동으로 못 넘어갔어요. 「주소 복사」 후 '+(ios?'사파리':'크롬')+'에 붙여 넣어 주세요');return}
    try{location.href=list[k++]}catch(e){}setTimeout(go,1500)};go()}
  // 카톡 안에서 열리면 (설치·로그인 유지가 안 되니) 한 번 자동으로 바깥 브라우저로 넘겨요
- if(kakao){let done=0;try{done=sessionStorage.getItem('xm_ext')}catch(e){}if(!done){try{sessionStorage.setItem('xm_ext','1')}catch(e){}setTimeout(()=>toBrowser(true),300)}}
+ if(kakao&&!VIEWLINK){let done=0;try{done=sessionStorage.getItem('xm_ext')}catch(e){}if(!done){try{sessionStorage.setItem('xm_ext','1')}catch(e){}setTimeout(()=>toBrowser(true),300)}}
  async function install(){if(dp){try{const d0=dp;dp=null;d0.prompt();const r=await d0.userChoice;if(r.outcome==='accepted'){b.hidden=true;const n=$('#instBn');if(n)n.remove();return}}catch(e){console.warn(e)}}
   sheet()}
  function sheet(){const o=$('#instM');if(o)o.remove();const m=document.createElement('div');m.className='modal';m.id='instM';const br=ios?'사파리':'크롬';
