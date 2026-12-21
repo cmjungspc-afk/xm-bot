@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221b</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221c</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221b';
+const VER='1221c';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -747,24 +747,34 @@ function parseList(A,needCh){
 $('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
 $('#oOffB').onclick=()=>{$('#oOffF').value='';$('#oOffF').click()};
 $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
- ensureKeys();const S=v=>v==null?'':String(v).trim(),itm=o=>itemId(o.p)||hoKey(o.p);
- const sig2=(o,h)=>[S(o.ch),itm(o),N(o.q),S(o.d),S(h)].join('|'),sig3=o=>[itm(o),N(o.q),S(o.d)].join('|');
- const pool=OON.list.map(o=>({o,used:false}));const idx=(fn)=>{const m={};pool.forEach(x=>{if(x.used)return;const k=fn(x.o);(m[k]=m[k]||[]).push(x)});return m};
+ ensureKeys();const S=v=>v==null?'':String(v).trim(),itm=o=>itemId(o.p)||hoKey(o.p),ph=v=>S(v).replace(/\D/g,'');
  r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m}});
- const pair=new Map();const pass=(kn,ko)=>{const m=idx(ko);r.out.forEach(n=>{if(pair.has(n))return;const q=m[kn(n)];if(!q)return;const x=q.find(y=>!y.used);if(!x)return;x.used=true;pair.set(n,x.o)})};
- pass(n=>n.k,o=>o.k);                                  // 1) 같은 주문번호
- pass(n=>sig2(n,n.h)+'|'+S(n.n),o=>sig2(o,o.x?o.x.h:o.h)+'|'+S(o.x?o.x.n:o.n)); // 2) 위 조건 + 엑셀의 이름까지 같은 주문
- pass(n=>sig2(n,n.h),o=>sig2(o,o.x?o.x.h:o.h));        // 2-1) 채널·케이크·수량·날짜·시간이 같은 주문
- pass(n=>sig3(n)+'|'+S(n.ch),o=>sig3(o)+'|'+S(o.ch));  // 3) 채널·케이크·수량·날짜가 같은 주문
+ // 엑셀에 실제로 있는 (이름·연락처) 조합 — 이 조합은 직접 적은 내용이 아니라 엑셀 값이에요
+ const XL=new Set(r.out.map(n=>S(n.n)+'|'+ph(n.t))),byK={};r.out.forEach(n=>byK[n.k]=n);
+ // ① 이전 버전이 다른 손님 정보로 잘못 덮어쓴 줄 고치기: 주문번호가 같은데 이름·연락처가 '다른 주문의 엑셀 값'이면 엑셀 값으로 되돌려요
+ let healed=0;OON.list.forEach(o=>{const n=byK[o.k];if(!n)return;const cur=S(o.n)+'|'+ph(o.t),tru=S(n.n)+'|'+ph(n.t);if(cur!==tru&&XL.has(cur)){o.n=n.n;o.t=n.t;if(o.x){o.x.n=n.n;o.x.t=n.t}healed++}});
+ const sig2=(o,h)=>[S(o.ch),itm(o),N(o.q),S(o.d),S(h)].join('|'),sig3=o=>[S(o.ch),itm(o),N(o.q),S(o.d)].join('|');
+ const pool=OON.list.map(o=>({o,used:false}));const idx=(fn)=>{const m={};pool.forEach(x=>{if(x.used)return;const k=fn(x.o);if(k==null)return;(m[k]=m[k]||[]).push(x)});return m};
+ const pair=new Map();const pass=(kn,ko)=>{const m=idx(ko);r.out.forEach(n=>{if(pair.has(n))return;const kk=kn(n);if(kk==null)return;const q=m[kk];if(!q)return;const x=q.find(y=>!y.used);if(!x)return;x.used=true;pair.set(n,x.o)})};
+ const on_=o=>S(o.x?o.x.n:o.n),ot_=o=>ph(o.x?o.x.t:o.t),oh_=o=>S(o.x?o.x.h:o.h);
+ pass(n=>n.k,o=>o.k);                                                         // 1) 같은 주문번호
+ pass(n=>ph(n.t)?sig3(n)+'|'+ph(n.t):null,o=>ot_(o)?sig3(o)+'|'+ot_(o):null); // 2) 케이크·수량·날짜 + 연락처가 같은 주문
+ pass(n=>sig2(n,n.h)+'|'+S(n.n),o=>sig2(o,oh_(o))+'|'+on_(o));                // 3) 케이크·수량·날짜·시간 + 이름이 같은 주문
+ // 4) 남은 것끼리: 직접 고쳐서 이름·연락처가 엑셀과 달라진 줄만 (엑셀 값 그대로인 줄은 다른 손님 주문이라 짝짓지 않아요)
+ const edited0=o=>!XL.has(S(o.n)+'|'+ph(o.t));
+ pass(n=>sig2(n,n.h),o=>edited0(o)?sig2(o,oh_(o)):null);
+ pass(n=>sig3(n),o=>edited0(o)?sig3(o):null);
  let kept=0;const PK2=Object.assign({},PK);
- pair.forEach((o,n)=>{let any=0;['n','t','m','h'].forEach(f=>{const ov=S(o[f]);if(!ov)return;const edited=o.x?ov!==S(o.x[f]):(f!=='h'&&ov!==S(n[f]));if(edited){n[f]=o[f];any=1}});if(any)kept++;if(o.k!==n.k&&PK2[o.k]){PK2[n.k]=PK2[o.k];delete PK2[o.k]}});
+ pair.forEach((o,n)=>{let any=0;const legacyEdited=!o.x&&edited0(o);
+  ['n','t','m','h'].forEach(f=>{const ov=S(o[f]);if(!ov)return;let ed;if(o.x)ed=ov!==S(o.x[f]);else if(f==='m')ed=true;else if(f==='h')ed=false;else ed=legacyEdited;if(ed&&ov!==S(n[f])){n[f]=o[f];any=1}});
+  if(any)kept++;if(o.k!==n.k&&PK2[o.k]){PK2[n.k]=PK2[o.k];delete PK2[o.k]}});
  const goneAll=pool.filter(x=>!x.used).map(x=>x.o),isEd=o=>!!(S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)||S(o.h)!==S(o.x.h)):(S(o.n)||S(o.t))));
  const goneEd=goneAll.filter(o=>isEd(o)||PK[o.k]),gone=goneAll.filter(o=>!(isEd(o)||PK[o.k]));
  goneEd.forEach(o=>{o.gone=1});
- if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
+ if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)'+(healed?'\n· 다른 손님 정보로 잘못 들어간 줄 바로잡기 '+healed+'건':'')+'\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
   if(!confirm(msg)){toast('반영하지 않았어요');return}}
  bak('엑셀 반영 전');PK=PK2;try{localStorage.setItem(PK_K,JSON.stringify(PK))}catch(e){}
- OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+ OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(healed?' · 잘못 들어간 이름 '+healed+'건 바로잡음':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#ordV').addEventListener('click',e=>{if(USER||!OKEY||!REMOTE||!REMOTE.ct)return;if(e.target.closest('.pk,.xb,td.ce,#oAddB,#oOnB,#oOffB,#oUndo,#oRest,#chkFix,#fOk')){e.stopPropagation();e.preventDefault();toast('보기 전용이에요. 고치려면 로그인해 주세요');login(()=>renderOrd())}},true);
