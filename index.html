@@ -329,7 +329,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
  #printV th,#printV td{position:static!important;color:#000!important;top:auto!important;left:auto!important;box-shadow:none!important}
  #printV th{font-size:11pt;background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #printV td.nm,#printV th.nm{text-align:left;font-size:13pt;white-space:nowrap}
- #printV .pt td.am,#printV .pt td.pm{font-size:20pt;width:17%}#printV .pt td.b{font-size:20pt;width:14%;background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printV .pt td.am,#printV .pt td.pm{font-size:22pt;width:24%}#printV .pt td.b{font-size:22pt;width:20%;background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #printV td small{display:block;font-size:8pt;font-weight:500}
  #printV td.ck{font-size:10pt;font-weight:500;white-space:nowrap;width:22%}
  #printV tfoot td{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -346,7 +346,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221f</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221g</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -446,7 +446,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221f';
+const VER='1221g';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -638,10 +638,10 @@ function prodSheet(){const B=D.byDay||{},O=offDay(),R=rows(),okk=k=>/^\d{4}-\d{2
    '</tbody><tfoot><tr><td class="nm">합계</td>'+hs.map(h=>'<td>'+z(tot[h])+'</td>').join('')+'<td class="b">'+Object.values(tot).reduce((a,b)=>a+b,0)+'</td></tr></tfoot></table>'};
  const page=d=>{let A=0,P=0;const body=R.map(r=>{const aB=v(B,d,'am',r.id),aO=v(O,d,'am',r.id),pB=v(B,d,'pm',r.id),pO=v(O,d,'pm',r.id),a=aB+aO,p=pB+pO;A+=a;P+=p;if(!a&&!p)return'';
    const sub=(x,y)=>(x&&y)?'<small>온 '+x+' · 오프 '+y+'</small>':(y?'<small>오프라인</small>':'');
-   return'<tr><td class="nm">'+esc(r.n)+'</td><td class="am">'+z(a)+sub(aB,aO)+'</td><td class="pm">'+z(p)+sub(pB,pO)+'</td><td class="b">'+(a+p)+'</td><td class="ck">☐ 오전　☐ 오후</td></tr>'}).join('');
+   return'<tr><td class="nm">'+esc(r.n)+'</td><td class="am">'+z(a)+sub(aB,aO)+'</td><td class="pm">'+z(p)+sub(pB,pO)+'</td><td class="b">'+(a+p)+'</td></tr>'}).join('');
   return'<section class="pp"><div class="phd"><h1>'+lab(d)+' 케이크 생산표</h1><span>PC이촌점 · '+stamp+' 출력</span></div>'+
    '<div class="pk3"><div class="am"><b>오전 픽업 (13시 전)</b><i>'+A+'</i>개</div><div class="pm"><b>오후 픽업 (13시부터)</b><i>'+P+'</i>개</div><div><b>이날 합계</b><i>'+(A+P)+'</i>개</div></div>'+
-   '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">오전</th><th class="pm">오후</th><th>합계</th><th>완료 체크</th></tr></thead><tbody>'+(body||'<tr><td colspan="5">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td><td></td></tr></tfoot></table>'+
+   '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">오전</th><th class="pm">오후</th><th>합계</th></tr></thead><tbody>'+(body||'<tr><td colspan="4">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td></tr></tfoot></table>'+
    hourTable(d)+'<p class="pn">온라인(해피오더 등) + 오프라인(특납·매장) 합계 · 시간이 없는 주문은 오전에 넣었어요 · 수량이 바뀌면 다시 출력하세요</p></section>'};
  // 여러 날짜면 첫 장에 요약표
  let sum='';if(days.length>1){const tot=days.map(()=>[0,0]);sum='<section class="pp"><div class="phd"><h1>케이크 생산 요약 ('+lab(days[0]).replace(/ \(.\)/,'')+' ~ '+lab(days[days.length-1]).replace(/ \(.\)/,'')+')</h1><span>PC이촌점 · '+stamp+' 출력</span></div><table class="pt ps"><thead><tr><th class="nm" rowspan="2">제품</th>'+days.map(d=>'<th colspan="2">'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')</th>').join('')+'<th rowspan="2">합계</th></tr><tr>'+days.map(()=>'<th class="am">오전</th><th class="pm">오후</th>').join('')+'</tr></thead><tbody>'+
