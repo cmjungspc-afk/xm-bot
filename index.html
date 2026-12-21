@@ -320,12 +320,12 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221c</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221d</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
    <button class="btn" id="instBtn" type="button" hidden onclick="window.__inst&&window.__inst()">📲 앱 설치</button>
-   <button class="btn" id="hoBtn" type="button" title="해피오더 주문내역 엑셀로 온라인 수량 갱신">📥 해피오더 올리기</button><input type="file" id="hoFile" accept=".xlsx,.xls,.csv" hidden>
+   <button class="btn" id="hoBtn" type="button" title="해피오더 주문내역 엑셀로 온라인 수량과 주문 명단을 함께 갱신">📥 해피오더 올리기</button><input type="file" id="hoFile" accept=".xlsx,.xls,.csv" hidden>
   </div>
  </div>
 </header>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221c';
+const VER='1221d';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -678,7 +678,9 @@ function hoDate(v){if(v==null||v==='')return'';if(typeof v==='number'&&v>20000&&
  const m=String(v).match(/(20\d{2})[-.\/년\s]*(\d{1,2})[-.\/월\s]*(\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''}
 function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cmjungspc-afk.github.io/ichon-pl/xlsx.full.min.js';sc.onload=()=>res();sc.onerror=()=>{xlsxP=null;rej(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷을 확인해 주세요'))};document.head.appendChild(sc)});return xlsxP}
 $('#hoBtn').addEventListener('click',()=>{const pick=()=>{$('#hoFile').value='';$('#hoFile').click()};if(USER)pick();else login(pick)});
-$('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+let HO_SRC=null,HO_CHAIN=true;
+$('#hoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)hoFromFile(f,true)});
+async function hoFromFile(f,chain){HO_SRC=f;HO_CHAIN=chain;
  try{toast('파일을 읽는 중…');await loadXLSX();
   const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
   const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
@@ -691,8 +693,7 @@ $('#hoFile').addEventListener('change',async e=>{const f=e.target.files&&e.targe
    const dd=cD>=0?hoDate(r[cD]):'';let tt=cT>=0?hm(r[cT]):'';if(!tt&&cD>=0&&r[cD]!=='')tt=hm(r[cD]);rows.push({p,k:hoKey(p),q,d:dd,hf:halfOf(tt),tt});if(dd)days[dd]=1});
   const m=f.name.match(/(20\d{12})/);
   hoPreview({tcol:cT>=0?H[cT]:'',rows,cancels,cq,file:f.name,stamp:m?m[1]:'',days:Object.keys(days).sort()});
- }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}});
-
+ }catch(err){console.warn(err);toast(err.message||'파일을 읽지 못했어요')}}
 function hoPreview(P){
  $('#toast').classList.remove('show');
  const alias=Object.assign({},D.alias||{});
@@ -716,7 +717,7 @@ function hoPreview(P){
    Object.keys(D.items).forEach(id=>{up['items.'+id+'.on']=C2.cnt[id]||0});
    m.querySelector('#ha').disabled=true;
    try{if(!docRef||!USER)throw{code:'permission-denied'};await ensureDoc();await docRef.update(up);
-    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.byDay=C2.by;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)')}
+    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.byDay=C2.by;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)');if(HO_CHAIN&&HO_SRC){const f0=HO_SRC;HO_SRC=null;setTimeout(()=>listFromFile(f0,false),600)}}
    catch(e){console.warn(e);m.querySelector('#ha').disabled=false;toast(e&&e.code==='permission-denied'?'수정 권한이 없어요. 다시 로그인해 주세요':'저장하지 못했어요. 인터넷을 확인해 주세요')}};
  }
  draw();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
@@ -746,7 +747,8 @@ function parseList(A,needCh){
  return{out,cancel}}
 $('#oOnB').onclick=()=>{$('#oOnF').value='';$('#oOnF').click()};
 $('#oOffB').onclick=()=>{$('#oOffF').value='';$('#oOffF').click()};
-$('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
+$('#oOnF').onchange=e=>{const f=e.target.files[0];if(f)listFromFile(f,true)};
+async function listFromFile(f,chain){try{toast('주문 명단에 반영하는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'해피오더');
  ensureKeys();const S=v=>v==null?'':String(v).trim(),itm=o=>itemId(o.p)||hoKey(o.p),ph=v=>S(v).replace(/\D/g,'');
  r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m}});
  // 엑셀에 실제로 있는 (이름·연락처) 조합 — 이 조합은 직접 적은 내용이 아니라 엑셀 값이에요
@@ -774,7 +776,10 @@ $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('
  if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)'+(healed?'\n· 다른 손님 정보로 잘못 들어간 줄 바로잡기 '+healed+'건':'')+'\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
   if(!confirm(msg)){toast('반영하지 않았어요');return}}
  bak('엑셀 반영 전');PK=PK2;try{localStorage.setItem(PK_K,JSON.stringify(PK))}catch(e){}
- OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(healed?' · 잘못 들어간 이름 '+healed+'건 바로잡음':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+ OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(healed?' · 잘못 들어간 이름 '+healed+'건 바로잡음':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))
+ if(chain&&docRef){const go=()=>hoFromFile(f,false);setTimeout(()=>{if(USER)go();else if(confirm('예약 현황의 온라인 수량도 이 엑셀로 맞출까요?\n(관리자 로그인이 필요해요)'))login(go)},900)}
+}catch(err){toast(err.message||'파일을 읽지 못했어요')}}
+
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#ordV').addEventListener('click',e=>{if(USER||!OKEY||!REMOTE||!REMOTE.ct)return;if(e.target.closest('.pk,.xb,td.ce,#oAddB,#oOnB,#oOffB,#oUndo,#oRest,#chkFix,#fOk')){e.stopPropagation();e.preventDefault();toast('보기 전용이에요. 고치려면 로그인해 주세요');login(()=>renderOrd())}},true);
