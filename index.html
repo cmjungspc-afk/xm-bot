@@ -242,6 +242,7 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #otbl tr.done td:not(:first-child){color:var(--mute);background-image:linear-gradient(to bottom,transparent calc(50% - 1px),#e02424 calc(50% - 1px),#e02424 calc(50% + 1px),transparent calc(50% + 1px))}
 #otbl tr.done td .chip{opacity:.5}
 #otbl td.ce .in{width:auto;min-width:70px;max-width:180px;text-align:left}
+#otbl td.tin .in{min-width:64px;max-width:80px;text-align:center}
 #otbl td.memo{white-space:normal;min-width:140px;max-width:260px;font-size:13px}
 #otbl td.memo .in{min-width:180px}
 #otbl .xb{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
@@ -378,7 +379,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221j</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221k</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -463,7 +464,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <input id="fP" placeholder="주문상품" list="oItems"><datalist id="oItems"></datalist>
    <input id="fQ" inputmode="numeric" placeholder="수량" style="width:64px">
    <input id="fN" placeholder="주문자명"><input id="fT" inputmode="tel" placeholder="연락처">
-   <input id="fD" type="date" aria-label="요청일"><input id="fH" type="time" aria-label="요청시간"><input id="fM" placeholder="비고">
+   <input id="fD" type="date" aria-label="요청일"><input id="fH" inputmode="numeric" placeholder="시간 예: 0830" aria-label="요청시간" style="width:120px"><input id="fM" placeholder="비고">
    <button type="button" class="tbtn" id="fOk">추가</button>
   </div>
   <div class="osync" id="oSync"></div>
@@ -478,7 +479,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221j';
+const VER='1221k';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -702,7 +703,7 @@ document.addEventListener('click',e=>{const td=e.target.closest('td.ce');if(!td|
  const el=td.querySelector(':scope>input.in'),sel=cellSel(el);if((td.closest('#statV')||td.closest('#matV'))&&!USER){login(()=>openCell(sel));return}openCell(sel)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
  const isCell=t.matches('input.in'),isTent=t.matches('.tsheet input[data-id]'),isNote=t.id==='noteE';
- if(isCell||isTent||isNote){const old=isNote?String(D.note||''):String(t.defaultValue==null?'':t.defaultValue),nw=String(t.value);
+ if(isCell||isTent||isNote){const old=isNote?String(D.note||''):String(t.defaultValue==null?'':t.defaultValue);let nw=String(t.value);if(isCell&&t.dataset.f==='h'&&typeof parseT==='function'){const pr=parseT(nw);if(pr)nw=pr}
   if(old.trim()!==nw.trim()){const sh=v=>{v=v.trim();return v===''?'(빈칸)':(v.length>40?v.slice(0,40)+'…':v)};
    if(!confirm('「'+sh(old)+'」 → 「'+sh(nw)+'」\n이대로 저장할까요?')){e.stopImmediatePropagation();e.stopPropagation();t.value=old;if(isCell){EDITING=null;const td=t.closest('td');if(td)td.classList.remove('editing')}toast('바꾸지 않았어요');return}}}
  if(isCell)EDITING=null},true);
@@ -894,7 +895,7 @@ $('#ordV').addEventListener('click',e=>{if(USER||!OKEY||!REMOTE||!REMOTE.ct)retu
 $('#oUndo').onclick=undo;$('#oRest').onclick=()=>openRestore();
 $('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('#fP').focus()};
 $('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
- OOFF.push({k:'f'+Date.now(),ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:$('#fH').value,m:$('#fM').value.trim(),off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH','fM'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
+ OOFF.push({k:'f'+Date.now(),ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:parseT($('#fH').value)||'',m:$('#fM').value.trim(),off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH','fM'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
 $('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)return;const i=+b.dataset.i,on=b.dataset.on==='1',L=on?OON.list:OOFF,o=L[i];if(!o||!confirm((o.n||'')+' '+itemName(o.p)+' '+o.q+'개를 명단에서 뺄까요?'))return;L.splice(i,1);if(on)lset(OK_ON,OON);else lset(OK_OFF,OOFF);renderOrd()});
 ['oCh','oDay','oPk'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;$('#oQB').onclick=()=>{const q=$('#oQ');if(q.value.trim())renderOrd();q.focus()};$('#oQ').addEventListener('keydown',e=>{if(e.key==='Enter'){renderOrd();e.target.blur()}});
 const PK_K='xmbot_picked_'+YEAR;let PK=lget(PK_K)||{};
@@ -911,7 +912,9 @@ function itemId(p){p=String(p||'').trim();if(!p)return null;const ok=id=>id&&id!
  return null}
 const itemName=p=>{const id=itemId(p);return id?D.items[id].n:p};
 function ensureKeys(){let ch=0;OON.list.forEach(o=>{if(!o.k){o.k='o'+osig(o);ch=1}});if(ch)lset(OK_ON,OON);ch=0;OOFF.forEach((o,i)=>{if(!o.k){o.k='x'+i+'|'+osig(o);ch=1}});if(ch)lset(OK_OFF,OOFF)}
-function ocell(o,f,txt,type,cls){const v=o[f]==null?'':o[f];return'<td class="'+(cls||'')+'"><span class="vw">'+txt+'</span><input class="in ed" '+(type?'type="'+type+'" ':'')+(f==='q'?'inputmode="numeric" ':'')+(f==='p'?'list="oItems" ':'')+'data-src="'+(o.off?'off':'on')+'" data-i="'+o.i+'" data-f="'+f+'" value="'+esc(v)+'" aria-label="'+f+'"></td>'}
+// 시간 빠른 입력: 0830 · 830 · 1430 · 14 · 2시 반 대신 230 → 모두 HH:MM 으로 바꿔요 (1~6시는 오후로 봐요)
+function parseT(v){v=String(v||'').trim();if(!v)return'';let r=hm(v);if(!r){const m=v.match(/^(\d{1,2})$/);if(m&&+m[1]<24)r=String(+m[1]).padStart(2,'0')+':00'}if(!r)return null;let H=+r.slice(0,2);const M=r.slice(3,5);if(H>=1&&H<=6&&!/오전|am/i.test(v))H+=12;return String(H).padStart(2,'0')+':'+M}
+function ocell(o,f,txt,type,cls){const v=o[f]==null?'':o[f];return'<td class="'+(cls||'')+'"><span class="vw">'+txt+'</span><input class="in ed" '+(type?'type="'+type+'" ':'')+(f==='q'||f==='h'?'inputmode="numeric" ':'')+(f==='h'?'placeholder="0830" maxlength="8" ':'')+(f==='p'?'list="oItems" ':'')+'data-src="'+(o.off?'off':'on')+'" data-i="'+o.i+'" data-f="'+f+'" value="'+esc(v)+'" aria-label="'+f+'"></td>'}
 function renderOrd(){
  ensureKeys();
  $('#oItems').innerHTML=rows().map(r=>'<option value="'+esc(r.n)+'">').join('');
@@ -929,7 +932,7 @@ function renderOrd(){
   h+='<tr class="'+(done?'done':'')+'"><td><button type="button" class="pk" data-k="'+esc(o.k)+'" aria-pressed="'+done+'" aria-label="픽업 완료">✓</button></td>'+
    '<td><span class="chip '+(o.off?'off':'on')+'">'+esc(o.ch||(o.off?'매장(오프라인)':'해피오더'))+'</span>'+(o.gone?'<small style="display:block;color:var(--red2);font-weight:700">엑셀에 없음</small>':'')+'</td>'+
    ocell(o,'p',esc(itemName(o.p)),'','l')+ocell(o,'q',fmt(o.q),'','q')+ocell(o,'n',esc(o.n)||dash,'','l')+ocell(o,'t',esc(o.t)||dash,'tel')+
-   ocell(o,'d',o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10)):dash,'date')+ocell(o,'h',esc(o.h)||dash,'time')+ocell(o,'m',esc(o.m)||dash,'','l memo')+
+   ocell(o,'d',o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10)):dash,'date')+ocell(o,'h',esc(o.h)||dash,'','tin')+ocell(o,'m',esc(o.m)||dash,'','l memo')+
    '<td>'+(o.off||o.gone?'<button type="button" class="xb" data-i="'+o.i+'"'+(o.off?'':' data-on="1"')+' aria-label="빼기">✕</button>':'')+'</td></tr>'});
  if(!L.length)h='<tr><td colspan="10" class="dempty">'+(all.length?'조건에 맞는 주문이 없어요':'「해피오더 엑셀 불러오기」와 「오프라인 명단 엑셀 불러오기」로 명단을 채워 주세요')+'</td></tr>';
  $('#otb').innerHTML=h;
@@ -942,6 +945,7 @@ $('#otb').addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)ret
 $('#otbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.in'))return;const L=t.dataset.src==='off'?OOFF:OON.list,o=L[+t.dataset.i],f=t.dataset.f;if(!o)return;
  let v=t.value.trim();if(f==='q'){v=Math.round(Number(v.replace(/[^\d]/g,'')));if(!(v>0)){toast('1 이상 숫자를 넣어 주세요');renderOrd();return}}
  if(f==='p'&&!v){renderOrd();return}
+ if(f==='h'){const r=parseT(v);if(r===null){toast('시간은 0830, 1430처럼 숫자로 적어 주세요');renderOrd();return}v=r}
  o[f]=v;if(t.dataset.src==='off')lset(OK_OFF,OOFF);else lset(OK_ON,OON);renderOrd()});
 $('#otbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.in'))e.target.blur()});
 // ---------- 텐트 보유수량 ----------
