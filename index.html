@@ -378,7 +378,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221i</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221j</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -478,7 +478,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221i';
+const VER='1221j';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -1054,19 +1054,19 @@ function bakList(){try{return JSON.parse(localStorage.getItem(BAK_K)||'[]')}catc
 function bak(why){try{if(!OON.list.length&&!OOFF.length)return;const sn=snapNow(),L=bakList();if(L.length&&L[L.length-1].s===sn)return;L.push({t:Date.now(),w:why||'',s:sn});while(L.length>8)L.shift();
  for(;;){try{localStorage.setItem(BAK_K,JSON.stringify(L));break}catch(e){if(L.length<=1)break;L.shift()}}}catch(e){console.warn(e)}}
 bak('앱을 열 때');   // 다른 기기 내용이 덮어쓰기 전에, 이 기기에 있던 명단을 먼저 남겨요
-function snapInfo(sn){try{const o=JSON.parse(sn),on=(o.on&&o.on.list)||[],off=o.off||[];return{on:on.length,off:off.length,nm:on.filter(x=>String(x.n||'').trim()).length,tel:on.concat(off).filter(x=>String(x.t||'').trim()).length,memo:on.concat(off).filter(x=>String(x.m||'').trim()).length,pk:Object.keys(o.pk||{}).length}}catch(e){return null}}
+function snapInfo(sn){try{const o=JSON.parse(sn),on=(o.on&&o.on.list)||[],off=o.off||[];return{on:on.length,off:off.length,nm:on.filter(x=>String(x.n||'').trim()).length,tel:on.concat(off).filter(x=>String(x.t||'').trim()).length,memo:on.concat(off).filter(x=>String(x.m||'').trim()).length,tm:off.filter(x=>String(x.h||'').trim()).length,pk:Object.keys(o.pk||{}).length}}catch(e){return null}}
 async function openRestore(){const items=[];bakList().forEach(b=>items.push({t:b.t,w:'이 기기 백업 · '+(b.w||''),s:b.s}));HIST.forEach((h,i)=>items.push({t:0,o:HIST.length-i,w:'되돌리기 '+(HIST.length-i)+'단계 전',s:h}));
  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
  const cur=snapInfo(snapNow());
- const line=x=>'온라인 '+x.on+'건 · <b>이름 '+x.nm+'</b> · <b>연락처 '+x.tel+'</b> · 비고 '+x.memo+' · 오프라인 '+x.off+'건 · 픽업 '+x.pk;
+ const line=x=>'온라인 '+x.on+'건 · <b>이름 '+x.nm+'</b> · <b>연락처 '+x.tel+'</b> · 비고 '+x.memo+' · 오프라인 '+x.off+'건(<b>시간 적힌 것 '+x.tm+'</b>) · 픽업 '+x.pk;
  const tm=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const draw=(loading)=>{const seen={};const L=items.map(it=>Object.assign({x:snapInfo(it.s)},it)).filter(it=>it.x&&!seen[it.s]&&(seen[it.s]=1)&&it.s!==snapNow());
-  L.sort((a,b)=>(b.x.nm+b.x.tel+b.x.memo)-(a.x.nm+a.x.tel+a.x.memo)||(b.t||0)-(a.t||0));m._L=L;
-  const best=L.filter(it=>it.x.nm+it.x.tel+it.x.memo>cur.nm+cur.tel+cur.memo).length;
+  L.sort((a,b)=>(b.x.nm+b.x.tel+b.x.memo+b.x.tm)-(a.x.nm+a.x.tel+a.x.memo+a.x.tm)||(b.t||0)-(a.t||0));m._L=L;
+  const best=L.filter(it=>it.x.nm+it.x.tel+it.x.memo+it.x.tm>cur.nm+cur.tel+cur.memo+cur.tm).length;
   m.innerHTML='<div class="mbox" style="max-width:580px;max-height:86vh;overflow:auto"><h3>🗂 백업 복원</h3>'+
    '<div style="text-align:left;font-size:13px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;margin-bottom:8px"><b>지금 명단</b><br>'+line(cur)+'</div>'+
    '<p style="text-align:left;font-size:13px;margin:0 0 8px;font-weight:700;color:'+(best?'var(--green)':'var(--red2)')+'">'+(loading?'서버 백업을 찾는 중…':best?'지금보다 손님 정보가 더 많은 백업이 '+best+'개 있어요 (초록 테두리). 눌러서 복원하세요.':'지금보다 손님 정보가 더 많은 백업은 이 기기와 서버에 없어요. 다른 기기에서도 이 버튼을 눌러 확인해 주세요.')+'</p>'+
-   L.map((it,i)=>{const more=it.x.nm+it.x.tel+it.x.memo>cur.nm+cur.tel+cur.memo;return'<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:9px 10px;border:2px solid '+(more?'#2e9e5b':'var(--line)')+';border-radius:10px;margin-bottom:6px;background:var(--panel2);color:var(--ink);cursor:pointer"><b>'+esc(it.w)+(it.t?' · '+tm(it.t):'')+'</b><br>'+line(it.x)+'</button>'}).join('')+
+   L.map((it,i)=>{const more=it.x.nm+it.x.tel+it.x.memo+it.x.tm>cur.nm+cur.tel+cur.memo+cur.tm;return'<button type="button" data-i="'+i+'" style="display:block;width:100%;text-align:left;font:inherit;font-size:13px;padding:9px 10px;border:2px solid '+(more?'#2e9e5b':'var(--line)')+';border-radius:10px;margin-bottom:6px;background:var(--panel2);color:var(--ink);cursor:pointer"><b>'+esc(it.w)+(it.t?' · '+tm(it.t):'')+'</b><br>'+line(it.x)+'</button>'}).join('')+
    '<div class="mrow"><button type="button" class="p" id="rsC">닫기</button></div></div>';
   m.querySelector('#rsC').onclick=()=>m.remove()};
  m.addEventListener('click',e=>{if(e.target===m){m.remove();return}const b=e.target.closest('button[data-i]');if(!b)return;const it=m._L[+b.dataset.i];
@@ -1074,17 +1074,21 @@ async function openRestore(){const items=[];bakList().forEach(b=>items.push({t:b
  draw(!!(DB&&OKEY));
  if(DB&&OKEY){await Promise.all(Array.from({length:40},(_,k)=>DB.doc(ORD_DOC+'-b'+k).get().then(async sn=>{if(!sn.exists)return;const d=sn.data();try{const o=await dec(d);items.push({t:N(d.saved)||N(d.at),w:'서버 백업',s:JSON.stringify({on:o.on||{list:[],file:''},off:o.off||[],pk:o.pk||{}})})}catch(e){}}).catch(()=>{})));if(document.body.contains(m))draw(false)}}
 function onLocalChange(){histPush();try{localStorage.setItem('xmbot_dirty','1')}catch(e){}try{localStorage.setItem(AT_K,String(Date.now()))}catch(e){}clearTimeout(pushT);pushT=setTimeout(pushOrd,700)}
+const BASE_K='xmbot_ord_base_'+YEAR;
 async function pushOrd(){if(!OKEY||!ORD_REF)return;if(!USER){renderSyncBar();return}
- try{const at=localAt()||Date.now();const e=await enc({on:OON,off:OOFF,pk:PK});
+ try{const at=localAt()||Date.now();
+  // 다른 기기가 그사이 바꿔 놓았으면 덮어쓰지 않고, 그 내용을 먼저 받아요 (방금 고친 한 가지만 다시 하면 돼요)
+  try{const sn=await ORD_REF.get();if(sn.exists){const rd=sn.data(),rat=N(rd.at),base=N(localStorage.getItem(BASE_K));if(rd.ct&&rat&&rat!==at&&rat!==base){bak('다른 기기와 겹침 — 내 쪽 내용');await onRemote(rd,false,true);alert('다른 기기에서 먼저 바뀐 내용이 있어서 그 내용을 받았어요.\n방금 고친 것 한 가지만 다시 해 주세요.');return}}}catch(e0){console.warn('precheck',e0)}
+  const e=await enc({on:OON,off:OOFF,pk:PK});
   try{const last=N(localStorage.getItem('xmbot_rb'));if(REMOTE&&REMOTE.ct&&Date.now()-last>9e5){const slot=Math.floor(Date.now()/9e5)%40;await DB.doc(ORD_DOC+'-b'+slot).set({iv:REMOTE.iv,ct:REMOTE.ct,at:N(REMOTE.at),saved:Date.now()});localStorage.setItem('xmbot_rb',String(Date.now()))}}catch(e2){console.warn('bak',e2)}
-  await ORD_REF.set({iv:e.iv,ct:e.ct,at});try{localStorage.removeItem('xmbot_dirty')}catch(e){}renderSyncBar()}catch(err){console.warn(err);toast('명단을 공유 저장하지 못했어요')}}
-async function onRemote(d,first){REMOTE=d;if(!d||!d.ct){if(first&&OKEY&&(OON.list.length||OOFF.length))pushOrd();renderSyncBar();return}
+  await ORD_REF.set({iv:e.iv,ct:e.ct,at});try{localStorage.removeItem('xmbot_dirty');localStorage.setItem(BASE_K,String(at))}catch(e){}renderSyncBar()}catch(err){console.warn(err);toast('명단을 공유 저장하지 못했어요')}}
+async function onRemote(d,first,force){REMOTE=d;if(!d||!d.ct){if(first&&OKEY&&(OON.list.length||OOFF.length))pushOrd();renderSyncBar();return}
  if(!OKEY){renderSyncBar();return}
- if(N(d.at)===localAt()&&!first){renderSyncBar();return}
+ if(N(d.at)===localAt()&&!first&&!force){try{localStorage.setItem(BASE_K,String(N(d.at)))}catch(e){}renderSyncBar();return}
  let dirty=false;try{dirty=localStorage.getItem('xmbot_dirty')==='1'}catch(e){}
- if(first&&dirty&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
+ if(!force&&first&&dirty&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
  try{const o=await dec(d);if(PREV===null)PREV=snapNow();bak('다른 기기 내용 받기 전');OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};histPush();
-  localStorage.setItem(OK_ON,JSON.stringify(OON));localStorage.setItem(OK_OFF,JSON.stringify(OOFF));localStorage.setItem(PK_K,JSON.stringify(PK));localStorage.setItem(AT_K,String(N(d.at)));
+  localStorage.setItem(OK_ON,JSON.stringify(OON));localStorage.setItem(OK_OFF,JSON.stringify(OOFF));localStorage.setItem(PK_K,JSON.stringify(PK));localStorage.setItem(AT_K,String(N(d.at)));localStorage.setItem(BASE_K,String(N(d.at)));localStorage.removeItem('xmbot_dirty');
   if(!EDITING)renderOrd()}catch(e){console.warn(e);SYNC_BAD=true}
  renderSyncBar()}
 function renderSyncBar(){const el=$('#oSync');if(!el)return;
