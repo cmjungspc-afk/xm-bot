@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221a</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221b</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221a';
+const VER='1221b';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -753,15 +753,18 @@ $('#oOnF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('
  r.out.forEach(n=>{if(!n.k)n.k='o'+osig(n);n.x={n:n.n,t:n.t,h:n.h,m:n.m}});
  const pair=new Map();const pass=(kn,ko)=>{const m=idx(ko);r.out.forEach(n=>{if(pair.has(n))return;const q=m[kn(n)];if(!q)return;const x=q.find(y=>!y.used);if(!x)return;x.used=true;pair.set(n,x.o)})};
  pass(n=>n.k,o=>o.k);                                  // 1) 같은 주문번호
- pass(n=>sig2(n,n.h),o=>sig2(o,o.x?o.x.h:o.h));        // 2) 채널·케이크·수량·날짜·시간이 같은 주문
+ pass(n=>sig2(n,n.h)+'|'+S(n.n),o=>sig2(o,o.x?o.x.h:o.h)+'|'+S(o.x?o.x.n:o.n)); // 2) 위 조건 + 엑셀의 이름까지 같은 주문
+ pass(n=>sig2(n,n.h),o=>sig2(o,o.x?o.x.h:o.h));        // 2-1) 채널·케이크·수량·날짜·시간이 같은 주문
  pass(n=>sig3(n)+'|'+S(n.ch),o=>sig3(o)+'|'+S(o.ch));  // 3) 채널·케이크·수량·날짜가 같은 주문
  let kept=0;const PK2=Object.assign({},PK);
  pair.forEach((o,n)=>{let any=0;['n','t','m','h'].forEach(f=>{const ov=S(o[f]);if(!ov)return;const edited=o.x?ov!==S(o.x[f]):(f!=='h'&&ov!==S(n[f]));if(edited){n[f]=o[f];any=1}});if(any)kept++;if(o.k!==n.k&&PK2[o.k]){PK2[n.k]=PK2[o.k];delete PK2[o.k]}});
- const gone=pool.filter(x=>!x.used).map(x=>x.o),goneEd=gone.filter(o=>S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)):(S(o.n)||S(o.t))));
- if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)\n· 직접 적은 내용 유지 '+kept+'건\n· 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n\n⚠ 빠지는 주문 중 '+goneEd.length+'건에는 이름·연락처·비고가 적혀 있어요.':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
+ const goneAll=pool.filter(x=>!x.used).map(x=>x.o),isEd=o=>!!(S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)||S(o.h)!==S(o.x.h)):(S(o.n)||S(o.t))));
+ const goneEd=goneAll.filter(o=>isEd(o)||PK[o.k]),gone=goneAll.filter(o=>!(isEd(o)||PK[o.k]));
+ goneEd.forEach(o=>{o.gone=1});
+ if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
   if(!confirm(msg)){toast('반영하지 않았어요');return}}
  bak('엑셀 반영 전');PK=PK2;try{localStorage.setItem(PK_K,JSON.stringify(PK))}catch(e){}
- OON={list:r.out,file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
+ OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#oOffF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('파일을 읽는 중…');await loadXLSX();const r=parseList(sheetRows(XLSX.read(await f.arrayBuffer(),{type:'array'})),'매장(오프라인)');
  if(OOFF.length&&!confirm('지금 있는 오프라인 '+OOFF.length+'건을 이 파일로 바꿀까요?'))return;OOFF=r.out.map(x=>Object.assign(x,{off:1}));lset(OK_OFF,OOFF);renderOrd();toast('오프라인 '+r.out.length+'건 불러왔어요')}catch(err){toast(err.message||'파일을 읽지 못했어요')}};
 $('#ordV').addEventListener('click',e=>{if(USER||!OKEY||!REMOTE||!REMOTE.ct)return;if(e.target.closest('.pk,.xb,td.ce,#oAddB,#oOnB,#oOffB,#oUndo,#oRest,#chkFix,#fOk')){e.stopPropagation();e.preventDefault();toast('보기 전용이에요. 고치려면 로그인해 주세요');login(()=>renderOrd())}},true);
@@ -769,7 +772,7 @@ $('#oUndo').onclick=undo;$('#oRest').onclick=()=>openRestore();
 $('#oAddB').onclick=()=>{const f=$('#oForm');f.hidden=!f.hidden;if(!f.hidden)$('#fP').focus()};
 $('#fOk').onclick=()=>{const p=$('#fP').value.trim(),q=Math.round(N($('#fQ').value))||1,d=$('#fD').value;if(!p){toast('주문상품을 적어 주세요');return}if(!d){toast('요청일을 골라 주세요');return}
  OOFF.push({k:'f'+Date.now(),ch:'매장(오프라인)',p,q,n:$('#fN').value.trim(),t:$('#fT').value.trim(),d,h:$('#fH').value,m:$('#fM').value.trim(),off:1});lset(OK_OFF,OOFF);['fP','fQ','fN','fT','fH','fM'].forEach(i=>$('#'+i).value='');renderOrd();toast('추가했어요')};
-$('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)return;const i=+b.dataset.i,o=OOFF[i];if(!o||!confirm((o.n||'')+' '+o.p+' '+o.q+'개를 명단에서 뺄까요?'))return;OOFF.splice(i,1);lset(OK_OFF,OOFF);renderOrd()});
+$('#otb').addEventListener('click',e=>{const b=e.target.closest('.xb');if(!b)return;const i=+b.dataset.i,on=b.dataset.on==='1',L=on?OON.list:OOFF,o=L[i];if(!o||!confirm((o.n||'')+' '+itemName(o.p)+' '+o.q+'개를 명단에서 뺄까요?'))return;L.splice(i,1);if(on)lset(OK_ON,OON);else lset(OK_OFF,OOFF);renderOrd()});
 ['oCh','oDay','oPk'].forEach(i=>$('#'+i).onchange=renderOrd);$('#oQ').oninput=renderOrd;$('#oQB').onclick=()=>{const q=$('#oQ');if(q.value.trim())renderOrd();q.focus()};$('#oQ').addEventListener('keydown',e=>{if(e.key==='Enter'){renderOrd();e.target.blur()}});
 const PK_K='xmbot_picked_'+YEAR;let PK=lget(PK_K)||{};
 const osig=o=>[o.p,o.q,o.n,o.t,o.d,o.h].join('|');
@@ -801,10 +804,10 @@ function renderOrd(){
  L.forEach(o=>{if(o.d!==cur){cur=o.d;const g=grp[cur||''];h+='<tr class="dsep"><td colspan="10">'+(cur?(+cur.slice(5,7))+'월 '+(+cur.slice(8,10))+'일 ('+WD[new Date(cur+'T00:00:00').getDay()]+')':'요청일 없음')+' · '+fmt(g.n)+'건 '+fmt(g.q)+'개 · 픽업 '+g.p+'/'+g.n+'</td></tr>'}
   const done=!!PK[o.k];
   h+='<tr class="'+(done?'done':'')+'"><td><button type="button" class="pk" data-k="'+esc(o.k)+'" aria-pressed="'+done+'" aria-label="픽업 완료">✓</button></td>'+
-   '<td><span class="chip '+(o.off?'off':'on')+'">'+esc(o.ch||(o.off?'매장(오프라인)':'해피오더'))+'</span></td>'+
+   '<td><span class="chip '+(o.off?'off':'on')+'">'+esc(o.ch||(o.off?'매장(오프라인)':'해피오더'))+'</span>'+(o.gone?'<small style="display:block;color:var(--red2);font-weight:700">엑셀에 없음</small>':'')+'</td>'+
    ocell(o,'p',esc(itemName(o.p)),'','l')+ocell(o,'q',fmt(o.q),'','q')+ocell(o,'n',esc(o.n)||dash,'','l')+ocell(o,'t',esc(o.t)||dash,'tel')+
    ocell(o,'d',o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10)):dash,'date')+ocell(o,'h',esc(o.h)||dash,'time')+ocell(o,'m',esc(o.m)||dash,'','l memo')+
-   '<td>'+(o.off?'<button type="button" class="xb" data-i="'+o.i+'" aria-label="빼기">✕</button>':'')+'</td></tr>'});
+   '<td>'+(o.off||o.gone?'<button type="button" class="xb" data-i="'+o.i+'"'+(o.off?'':' data-on="1"')+' aria-label="빼기">✕</button>':'')+'</td></tr>'});
  if(!L.length)h='<tr><td colspan="10" class="dempty">'+(all.length?'조건에 맞는 주문이 없어요':'「해피오더 엑셀 불러오기」와 「오프라인 명단 엑셀 불러오기」로 명단을 채워 주세요')+'</td></tr>';
  $('#otb').innerHTML=h;
  const on=L.filter(o=>!o.off),off=L.filter(o=>o.off),sq=a=>a.reduce((s,o)=>s+o.q,0),pd=L.filter(o=>PK[o.k]);
