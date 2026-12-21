@@ -378,7 +378,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221h</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221i</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -478,7 +478,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221h';
+const VER='1221i';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -654,20 +654,27 @@ $('#dFromList').addEventListener('click',()=>{const go=()=>{if(!OOFF.length){toa
 // ---------- 기사용 출력 (날짜별 생산표) ----------
 function prodSheet(){const B=D.byDay||{},O=offDay(),R=rows(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
  const ds={};[B,O].forEach(M=>Object.keys(M).filter(okk).forEach(k=>ds[k.slice(0,10)]=1));const allDays=Object.keys(ds).sort();
- if(!allDays.length){toast('아직 날짜별 수량이 없어요');return}
- const days=DSEL?[DSEL]:allDays;
- const one=(M,k,id)=>N(M[k]&&M[k][id]),v=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):one(M,d+'|pm',id);
+ const days0=DSEL?[DSEL]:allDays;
+ const one=(M,k,id)=>N(M[k]&&M[k][id]),v0=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):one(M,d+'|pm',id);
+ // 이 기기에 주문 명단(온라인 엑셀)이 있으면 명단 기준으로 세요 — 직접 적은 픽업 시간까지 그대로 반영돼요
+ const LON=(typeof OON!=='undefined'&&OON.list)||[],LOFF=(typeof OOFF!=='undefined'&&OOFF)||[],useList=LON.length>0;
+ const LB={},LO={};if(useList){const put=(M,o)=>{const id=itemId(o.p);if(!id||!o.d)return;const k=o.d+'|'+halfOf(o.h);(M[k]=M[k]||{})[id]=(M[k][id]||0)+N(o.q)};LON.forEach(o=>put(LB,o));LOFF.forEach(o=>put(LO,o))}
+ const lds={};Object.keys(LB).concat(Object.keys(LO)).forEach(k=>lds[k.slice(0,10)]=1);
+ const days=DSEL?[DSEL]:(useList?Object.keys(lds).sort():allDays);if(!days.length){toast('아직 날짜별 수량이 없어요');return}
+ const B1=useList?LB:B,O1=useList?LO:O,v=(M,d,hf,id)=>v0(M===B?B1:O1,d,hf,id);
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일 ('+WD[x.getDay()]+')'};
  const now=new Date(),stamp=(now.getMonth()+1)+'/'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  const z=n=>n?fmt(n):'';
  const nm=n=>{const m=String(n).match(/^(\d{1,2})\s*(.*)$/);return m?'<span class="no">'+m[1].padStart(2,'0')+'</span>'+esc(m[2]):esc(n)};
  const dparts=d=>{const x=new Date(d+'T00:00:00');return'<div class="pdate"><b>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'</b><span>'+WD[x.getDay()]+'요일</span></div>'};
  // 시간대별: 이 기기에 주문 명단이 있을 때만 (이름·연락처는 넣지 않아요)
- const L=(typeof OON!=='undefined'?OON.list:[]).concat(typeof OOFF!=='undefined'?OOFF:[]);
+ const L=LON.concat(LOFF);
  const hourTable=d=>{const rowsD=L.filter(o=>o.d===d);if(!rowsD.length)return'';const H={},per={};
   rowsD.forEach(o=>{const id=itemId(o.p);if(!id)return;const m=String(o.h||'').match(/^(\d{1,2})/),hh=m?String(+m[1]).padStart(2,'0'):'미정';H[hh]=1;(per[id]=per[id]||{})[hh]=(per[id][hh]||0)+N(o.q)});
   const hs=Object.keys(H).sort((a,b)=>(a==='미정')-(b==='미정')||a.localeCompare(b));if(!hs.length)return'';const tot={};
-  return'<h3>시간대별 픽업<span>주문 명단 기준 · 색이 진할수록 많이 나가는 시간</span></h3><table class="ph"><thead><tr><th class="nm">제품</th>'+hs.map(h=>'<th class="'+(h!=='미정'&&+h>=13?'pm':'am')+'">'+(h==='미정'?'시간<br>미정':(+h)+'시')+'</th>').join('')+'<th>계</th></tr></thead><tbody>'+
+  const isPm=h=>h!=='미정'&&+h>=13,h12=h=>h==='미정'?'시간<br>미정':((+h>12?+h-12:+h)+'시');
+  const nA=hs.filter(h=>h!=='미정'&&!isPm(h)).length,nP=hs.filter(isPm).length,nU=hs.includes('미정')?1:0;
+  return'<h3>시간대별 픽업<span>'+(useList?'':'주문 명단 기준 · ')+'2시 30분 픽업은 2시 칸 · 색이 진할수록 많이 나가는 시간</span></h3><table class="ph"><thead><tr><th class="nm" rowspan="2">제품</th>'+(nA?'<th class="am" colspan="'+nA+'">☀️ 오전</th>':'')+(nP?'<th class="pm" colspan="'+nP+'">🌙 오후</th>':'')+(nU?'<th rowspan="2">시간<br>미정</th>':'')+'<th rowspan="2">계</th></tr><tr>'+hs.filter(h=>h!=='미정').map(h=>'<th class="'+(isPm(h)?'pm':'am')+'">'+h12(h)+'</th>').join('')+'</tr></thead><tbody>'+
    R.filter(r=>per[r.id]).map(r=>{let t=0;return'<tr><td class="nm">'+nm(r.n)+'</td>'+hs.map(h=>{const q=N(per[r.id][h]);t+=q;tot[h]=(tot[h]||0)+q;return'<td class="'+(q>=6?'h3':q>=3?'h2':q?'h1':'')+'">'+z(q)+'</td>'}).join('')+'<td class="b">'+t+'</td></tr>'}).join('')+
    '</tbody><tfoot><tr><td class="nm">합계</td>'+hs.map(h=>'<td>'+z(tot[h])+'</td>').join('')+'<td class="b">'+Object.values(tot).reduce((a,b)=>a+b,0)+'</td></tr></tfoot></table>'};
  const page=d=>{let A=0,P=0;const body=R.map(r=>{const aB=v(B,d,'am',r.id),aO=v(O,d,'am',r.id),pB=v(B,d,'pm',r.id),pO=v(O,d,'pm',r.id),a=aB+aO,p=pB+pO;A+=a;P+=p;if(!a&&!p)return'';
@@ -676,7 +683,7 @@ function prodSheet(){const B=D.byDay||{},O=offDay(),R=rows(),okk=k=>/^\d{4}-\d{2
   return'<section class="pp"><div class="phd">'+dparts(d)+'<div class="ptitle"><h1>🎄 케이크 생산표</h1><span>PC이촌점 · '+stamp+' 출력</span></div></div>'+
    '<div class="pk3"><div class="am"><b>☀️ 오전 픽업 · 13시 전</b><i>'+A+'</i><em>개</em></div><div class="pm"><b>🌙 오후 픽업 · 13시부터</b><i>'+P+'</i><em>개</em></div><div class="tt"><b>이날 합계</b><i>'+(A+P)+'</i><em>개</em></div></div>'+
    '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">☀️ 오전</th><th class="pm">🌙 오후</th><th>합계</th></tr></thead><tbody>'+(body||'<tr><td colspan="4">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td></tr></tfoot></table>'+
-   hourTable(d)+'<p class="pn">온라인(해피오더 등) + 오프라인(특납·매장) 합계 · 시간이 없는 주문은 오전에 넣었어요 · 수량이 바뀌면 다시 출력하세요</p></section>'};
+   hourTable(d)+'<p class="pn">'+(useList?'주문 명단 기준':'예약 현황 기준')+' · 온라인(해피오더 등) + 오프라인(특납·매장) 합계 · 오전 = 13시 전 · 시간이 없는 주문은 오전에 넣었어요 · 수량이 바뀌면 다시 출력하세요</p></section>'};
  // 여러 날짜면 첫 장에 요약표
  let sum='';if(days.length>1){const tot=days.map(()=>[0,0]);sum='<section class="pp"><div class="phd"><div class="pdate"><b>'+(+days[0].slice(8,10))+'~'+(+days[days.length-1].slice(8,10))+'</b><span>'+(+days[0].slice(5,7))+'월</span></div><div class="ptitle"><h1>🎄 케이크 생산 요약</h1><span>PC이촌점 · '+stamp+' 출력</span></div></div><table class="pt ps"><thead><tr><th class="nm" rowspan="2">제품</th>'+days.map(d=>'<th colspan="2">'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')</th>').join('')+'<th rowspan="2">합계</th></tr><tr>'+days.map(()=>'<th class="am">오전</th><th class="pm">오후</th>').join('')+'</tr></thead><tbody>'+
    R.map(r=>{let t=0;const c=days.map((d,i)=>{const a=v(B,d,'am',r.id)+v(O,d,'am',r.id),p=v(B,d,'pm',r.id)+v(O,d,'pm',r.id);t+=a+p;tot[i][0]+=a;tot[i][1]+=p;return'<td class="am">'+z(a)+'</td><td class="pm">'+z(p)+'</td>'}).join('');return'<tr><td class="nm">'+nm(r.n)+'</td>'+c+'<td class="b">'+z(t)+'</td></tr>'}).join('')+
