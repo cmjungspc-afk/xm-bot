@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221d</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221e</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221d';
+const VER='1221e';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -699,11 +699,16 @@ function hoPreview(P){
  const alias=Object.assign({},D.alias||{});
  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
  const ids=rows().map(r=>[r.id,r.n]);
- function calc(){const cnt={},unk={},by={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q;if(r.d){const bk=dkey(r.d,r.hf);by[bk]=by[bk]||{};by[bk][id]=(by[bk][id]||0)+r.q}}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});return{cnt,unk,orders,q,by}}
+ function calc(){const cnt={},unk={},by={};let orders=0,q=0;P.rows.forEach(r=>{const id=alias[r.k]||HO_DEFAULT[r.k];if(id==='-')return;if(id&&D.items[id]){cnt[id]=(cnt[id]||0)+r.q;orders++;q+=r.q;if(r.d){const bk=dkey(r.d,r.hf);by[bk]=by[bk]||{};by[bk][id]=(by[bk][id]||0)+r.q}}else{(unk[r.k]=unk[r.k]||{name:r.p,q:0}).q+=r.q}});
+  // 엑셀에 들어 있는 픽업 기간 밖의 날짜는 지금 값을 그대로 둬요 (기간을 좁혀 받은 엑셀 대비)
+  const lo=P.days[0],hi=P.days[P.days.length-1],old=D.byDay||{};let keepQ=0;const keepDays={};
+  if(lo&&hi)Object.keys(old).forEach(k=>{const d=k.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}/.test(k)||(d>=lo&&d<=hi))return;by[k]=Object.assign({},old[k]);Object.keys(old[k]||{}).forEach(id=>{if(!D.items[id])return;const v=N(old[k][id]);cnt[id]=(cnt[id]||0)+v;keepQ+=v;keepDays[d]=1})});
+  return{cnt,unk,orders,q,by,keepQ,keepDays:Object.keys(keepDays).sort()}}
  function draw(){const C=calc(),R=rows();let tot0=0,tot1=0;
   const old=D.ho&&D.ho.stamp&&P.stamp&&P.stamp<D.ho.stamp;
   m.innerHTML='<div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="hot"><h3 id="hot">해피오더 → 온라인 수량 반영</h3><p>'+esc(P.file)+'<br>주문 '+fmt(C.orders)+'건 · '+fmt(C.q)+'개 집계, 취소완료 '+fmt(P.cancels)+'건('+fmt(P.cq)+'개) 제외'+(P.days.length?' · 픽업 '+P.days[0].slice(5)+'~'+P.days[P.days.length-1].slice(5):'')+'</p>'+
    '<p style="margin:4px 0">픽업 시간: '+(()=>{let a=0,b=0,u=0;P.rows.forEach(r=>{if(r.hf==='pm')b+=r.q;else a+=r.q;if(!r.tt)u+=r.q});return'오전 <b>'+a+'</b>개 · 오후 <b>'+b+'</b>개'+(u?' · <span style="color:var(--mute)">(시간 없는 '+u+'개는 오전에 포함)</span>':'')+(P.tcol?' (「'+esc(P.tcol)+'」 칸 기준)':(a+b>u?' (요청일 칸의 시간 기준)':' <span style="color:var(--red2)">— 시간 칸을 못 찾았어요</span>'))})()+'</p>'+(old?'<div class="warn">⚠ 지난번에 반영한 파일보다 예전 파일이에요. 그래도 반영할까요?</div>':'')+
+   (C.keepQ?'<p style="margin:4px 0;color:var(--green);font-weight:700">이 엑셀에 없는 날짜('+C.keepDays.map(d=>(+d.slice(5,7))+'/'+(+d.slice(8,10))).join(', ')+') 픽업분 '+fmt(C.keepQ)+'개는 지금 값을 그대로 더했어요.</p>':(P.days.length&&P.days[0]>YEAR+'-12-01'&&!Object.keys(D.byDay||{}).length?'<div class="warn">이 엑셀에는 '+P.days[0].slice(5)+' 이후 픽업분만 들어 있어요. 그 전 픽업분은 온라인 수량에서 빠져요.</div>':''))+
    (Object.keys(C.unk).length?'<div class="unk"><b>어느 품목인지 모르는 상품이 있어요.</b> 골라 주시면 다음부터 자동으로 맞춰요.'+Object.keys(C.unk).map(k=>'<div style="margin-top:6px">'+esc(C.unk[k].name)+' <b>'+fmt(C.unk[k].q)+'개</b> → <select data-k="'+esc(k)+'"><option value="">선택…</option>'+ids.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('')+'<option value="-">케이크 아님(빼기)</option></select></div>').join('')+'</div>':'')+
    '<table class="ht"><thead><tr><th>제품명</th><th>지금</th><th>파일</th><th>차이</th></tr></thead><tbody>'+
    R.map(r=>{const v=C.cnt[r.id]||0,d=v-r.on;tot0+=r.on;tot1+=v;return'<tr><td>'+esc(r.n)+'</td><td class="num">'+fmt(r.on)+'</td><td class="num"><b>'+fmt(v)+'</b></td><td class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+':'')+(d?fmt(d):'–')+'</td></tr>'}).join('')+
@@ -717,7 +722,7 @@ function hoPreview(P){
    Object.keys(D.items).forEach(id=>{up['items.'+id+'.on']=C2.cnt[id]||0});
    m.querySelector('#ha').disabled=true;
    try{if(!docRef||!USER)throw{code:'permission-denied'};await ensureDoc();await docRef.update(up);
-    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.byDay=C2.by;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q)+'개)');if(HO_CHAIN&&HO_SRC){const f0=HO_SRC;HO_SRC=null;setTimeout(()=>listFromFile(f0,false),600)}}
+    Object.keys(D.items).forEach(id=>D.items[id].on=C2.cnt[id]||0);D.alias=alias;D.byDay=C2.by;D.ho={stamp:P.stamp,orders:C2.orders,cancels:P.cancels};render();m.remove();toast('온라인 수량을 반영했어요 ('+fmt(C2.q+(C2.keepQ||0))+'개)');if(HO_CHAIN&&HO_SRC){const f0=HO_SRC;HO_SRC=null;setTimeout(()=>listFromFile(f0,false),600)}}
    catch(e){console.warn(e);m.querySelector('#ha').disabled=false;toast(e&&e.code==='permission-denied'?'수정 권한이 없어요. 다시 로그인해 주세요':'저장하지 못했어요. 인터넷을 확인해 주세요')}};
  }
  draw();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
@@ -731,7 +736,7 @@ let OON=lget(OK_ON)||{list:[],file:''},OOFF=lget(OK_OFF)||[];
 const hm=v=>{if(v==null||v==='')return'';const p2=n=>String(n).padStart(2,'0');
  if(v instanceof Date)return p2(v.getHours())+':'+p2(v.getMinutes());
  if(typeof v==='number'){const f=v-Math.floor(v);if(!(f>0)&&v>=1)return'';const m=Math.round(f*1440)%1440;return p2(Math.floor(m/60))+':'+p2(m%60)}
- const t=String(v);const x=t.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);if(!x)return'';let H=+x[1];const M=+(x[2]||0);
+ const t=String(v);let x=t.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/);if(!x){const y=t.match(/^\s*(\d{1,2})(\d{2})(?!\d)/);if(y&&+y[1]<24&&+y[2]<60)x=y}if(!x)return'';let H=+x[1];const M=+(x[2]||0);
  if(/오후|PM|pm/.test(t)&&H<12)H+=12;if(/오전|AM|am/.test(t)&&H===12)H=0;return H<24?p2(H)+':'+p2(M):''};
 function colOf(H,...tests){return H.findIndex(h=>tests.some(t=>t instanceof RegExp?t.test(h):h===t))}
 function sheetRows(wb){const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true})}
@@ -770,13 +775,15 @@ async function listFromFile(f,chain){try{toast('주문 명단에 반영하는 �
  pair.forEach((o,n)=>{let any=0;const legacyEdited=!o.x&&edited0(o);
   ['n','t','m','h'].forEach(f=>{const ov=S(o[f]);if(!ov)return;let ed;if(o.x)ed=ov!==S(o.x[f]);else if(f==='m')ed=true;else if(f==='h')ed=false;else ed=legacyEdited;if(ed&&ov!==S(n[f])){n[f]=o[f];any=1}});
   if(any)kept++;if(o.k!==n.k&&PK2[o.k]){PK2[n.k]=PK2[o.k];delete PK2[o.k]}});
- const goneAll=pool.filter(x=>!x.used).map(x=>x.o),isEd=o=>!!(S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)||S(o.h)!==S(o.x.h)):(S(o.n)||S(o.t))));
+ const dts=r.out.map(n=>S(n.d)).filter(Boolean).sort(),lo=dts[0],hi=dts[dts.length-1];
+ const unm=pool.filter(x=>!x.used).map(x=>x.o),outside=unm.filter(o=>lo&&S(o.d)&&(S(o.d)<lo||S(o.d)>hi));   // 엑셀의 픽업 기간 밖 주문은 그대로 둬요
+ const goneAll=unm.filter(o=>!outside.includes(o)),isEd=o=>!!(S(o.m)||(o.x?(S(o.n)!==S(o.x.n)||S(o.t)!==S(o.x.t)||S(o.h)!==S(o.x.h)):(S(o.n)||S(o.t))));
  const goneEd=goneAll.filter(o=>isEd(o)||PK[o.k]),gone=goneAll.filter(o=>!(isEd(o)||PK[o.k]));
  goneEd.forEach(o=>{o.gone=1});
- if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)'+(healed?'\n· 다른 손님 정보로 잘못 들어간 줄 바로잡기 '+healed+'건':'')+'\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
+ if(OON.list.length){const msg='해피오더 엑셀을 반영할까요?\n\n· 엑셀 주문 '+r.out.length+'건 (새 주문 '+(r.out.length-pair.size)+'건)'+(healed?'\n· 다른 손님 정보로 잘못 들어간 줄 바로잡기 '+healed+'건':'')+'\n· 직접 적은 내용 유지 '+kept+'건\n· 엑셀에 없어 명단에서 빠지는 주문 '+gone.length+'건'+(gone.length?'\n   '+gone.slice(0,6).map(o=>(o.d?(+o.d.slice(5,7))+'/'+(+o.d.slice(8,10))+' ':'')+itemName(o.p)+' '+(o.n||o.ch||'')).join('\n   ')+(gone.length>6?'\n   …':''):'')+(outside.length?'\n· 이 엑셀의 픽업 기간('+lo.slice(5)+'~'+hi.slice(5)+') 밖이라 그대로 두는 주문 '+outside.length+'건':'')+(goneEd.length?'\n· 엑셀에는 없지만 지우지 않고 남기는 주문 '+goneEd.length+'건\n   (「엑셀에 없음」으로 표시돼요. 취소된 주문이면 ✕로 지우면 돼요)':'')+'\n\n(반영 전 상태는 「🗂 백업 복원」에 남아요)';
   if(!confirm(msg)){toast('반영하지 않았어요');return}}
  bak('엑셀 반영 전');PK=PK2;try{localStorage.setItem(PK_K,JSON.stringify(PK))}catch(e){}
- OON={list:r.out.concat(goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(healed?' · 잘못 들어간 이름 '+healed+'건 바로잡음':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))
+ OON={list:r.out.concat(outside,goneEd),file:f.name};lset(OK_ON,OON);renderOrd();toast('온라인 '+r.out.length+'건 불러왔어요'+(r.cancel?' (취소 '+r.cancel+'건 제외)':'')+(healed?' · 잘못 들어간 이름 '+healed+'건 바로잡음':'')+(kept?' · 직접 적은 내용 '+kept+'건 유지':'')+(goneEd.length?' · 엑셀에 없어도 남긴 주문 '+goneEd.length+'건':'')+(gone.length?' · 빠진 주문 '+gone.length+'건':''))
  if(chain&&docRef){const go=()=>hoFromFile(f,false);setTimeout(()=>{if(USER)go();else if(confirm('예약 현황의 온라인 수량도 이 엑셀로 맞출까요?\n(관리자 로그인이 필요해요)'))login(go)},900)}
 }catch(err){toast(err.message||'파일을 읽지 못했어요')}}
 
