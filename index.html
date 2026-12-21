@@ -314,28 +314,60 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 #printV{display:none}
 #psBtn{background:#1f3a5c;border-color:#1f3a5c;color:#fff;font-weight:800}
 @media print{
- @page{size:A4 portrait;margin:11mm}
+ @page{size:A4 portrait;margin:10mm}
  body.printing>*:not(#printV){display:none!important}
- body.printing{background:#fff!important;color:#000!important}
- body.printing #printV{display:block!important;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#000}
+ body.printing{background:#fff!important;color:#1a1a1a!important}
+ body.printing #printV{display:block!important;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#1a1a1a}
+ #printV,#printV *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}
  #printV .pp{break-after:page;page-break-after:always}#printV .pp:last-child{break-after:auto;page-break-after:auto}
- #printV .phd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:6px;margin-bottom:10px}
- #printV h1{font-size:24pt;margin:0;font-weight:900}#printV .phd span{font-size:10pt}
- #printV h3{font-size:13pt;margin:14px 0 6px}
- #printV .pk3{display:flex;gap:8px;margin-bottom:10px}#printV .pk3>div{flex:1;border:2px solid #000;border-radius:8px;padding:6px 10px;font-size:11pt}
- #printV .pk3 b{display:block;font-size:10pt}#printV .pk3 i{font-style:normal;font-size:26pt;font-weight:900;margin-right:2px}
- #printV table{width:100%;border-collapse:collapse}
- #printV th,#printV td{border:1.5px solid #000;padding:5px 8px;text-align:center;font-size:15pt;font-weight:800}
- #printV th,#printV td{position:static!important;color:#000!important;top:auto!important;left:auto!important;box-shadow:none!important}
- #printV th{font-size:11pt;background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #printV td.nm,#printV th.nm{text-align:left;font-size:13pt;white-space:nowrap}
- #printV .pt td.am,#printV .pt td.pm{font-size:22pt;width:24%}#printV .pt td.b{font-size:22pt;width:20%;background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #printV td small{display:block;font-size:8pt;font-weight:500}
- #printV td.ck{font-size:10pt;font-weight:500;white-space:nowrap;width:22%}
- #printV tfoot td{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #printV .ps td,#printV .ps td.am,#printV .ps td.pm,#printV .ps td.b{font-size:13pt;width:auto;padding:5px 4px}#printV .ps th{font-size:9.5pt;padding:4px 2px}
- #printV .ph td,#printV .ph th{font-size:11pt;padding:3px 4px}#printV .ph th{font-size:9pt}
- #printV .pn{font-size:9pt;margin-top:8px}
+ /* 머리 */
+ #printV .phd{display:flex;align-items:stretch;gap:12px;margin-bottom:10px}
+ #printV .pdate{background:#b8121d;color:#fff;border-radius:14px;padding:8px 16px;text-align:center;min-width:92px;display:flex;flex-direction:column;justify-content:center}
+ #printV .pdate b{font-size:30pt;font-weight:900;line-height:1;letter-spacing:-.02em}#printV .pdate span{font-size:11pt;font-weight:700;margin-top:3px;opacity:.95}
+ #printV .ptitle{flex:1;display:flex;flex-direction:column;justify-content:center;border-bottom:3px solid #1f3a5c;padding-bottom:4px}
+ #printV .ptitle h1{font-size:23pt;margin:0;font-weight:900;letter-spacing:-.02em;color:#1f3a5c}#printV .ptitle span{font-size:9.5pt;color:#666;margin-top:2px}
+ /* 요약 카드 */
+ #printV .pk3{display:flex;gap:10px;margin-bottom:12px}
+ #printV .pk3>div{flex:1;border-radius:14px;padding:9px 14px;position:relative}
+ #printV .pk3 b{display:block;font-size:10.5pt;font-weight:800}#printV .pk3 i{font-style:normal;font-size:32pt;font-weight:900;line-height:1.1;letter-spacing:-.02em}#printV .pk3 em{font-style:normal;font-size:12pt;font-weight:700;margin-left:2px}
+ #printV .pk3 .am{background:#fff1cc;border:2px solid #e0a61f;color:#6b4a00}
+ #printV .pk3 .pm{background:#e3ecfb;border:2px solid #4f7fc9;color:#1d3f78}
+ #printV .pk3 .tt{background:#1f3a5c;border:2px solid #1f3a5c;color:#fff}
+ /* 표 공통 */
+ #printV table{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #1f3a5c;border-radius:12px;overflow:hidden}
+ #printV th,#printV td{position:static!important;top:auto!important;left:auto!important;box-shadow:none!important;border:0;border-bottom:1px solid #d8dde5;padding:5px 8px;text-align:center;color:#1a1a1a!important}
+ #printV thead th{background:#1f3a5c!important;color:#fff!important;font-size:11pt;font-weight:800;padding:7px 6px;border-bottom:0}
+ #printV thead th.am{background:#c98a00!important}#printV thead th.pm{background:#3b68b0!important}
+ #printV tbody tr:nth-child(even) td{background:#f6f7f9}
+ #printV tbody tr:last-child td{border-bottom:0}
+ #printV td.nm,#printV th.nm{text-align:left;white-space:nowrap}
+ #printV td.nm{font-size:14pt;font-weight:800}
+ #printV .no{display:inline-block;width:27px;height:27px;line-height:27px;border-radius:8px;background:#b8121d;color:#fff!important;font-size:11pt;font-weight:900;text-align:center;margin-right:8px;vertical-align:middle}
+ #printV tfoot td{background:#1f3a5c!important;color:#fff!important;font-weight:900;border-bottom:0}
+ /* 생산표 */
+ #printV .pt td.am,#printV .pt td.pm,#printV .pt td.b{font-size:23pt;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+ #printV .pt td.am{width:24%;background:#fff8e3!important;color:#6b4a00!important;border-left:1px solid #e9d9a6}
+ #printV .pt td.pm{width:24%;background:#eef3fc!important;color:#1d3f78!important;border-left:1px solid #c4d3ee}
+ #printV .pt td.b{width:19%;background:#eceef2!important;border-left:1px solid #cfd4dc}
+ #printV .pt tbody td{padding:6px 8px}
+ #printV .pt tfoot td{font-size:20pt}#printV .pt tfoot td.nm{font-size:14pt}
+ #printV td small{display:block;font-size:8pt;font-weight:600;opacity:.75;line-height:1.2;letter-spacing:0}
+ #printV td.z0{color:#c2c7cf!important;font-weight:500!important;font-size:14pt!important}
+ /* 요약(여러 날짜) */
+ #printV .ps td,#printV .ps td.am,#printV .ps td.pm,#printV .ps td.b{font-size:13.5pt;width:auto;padding:6px 3px}#printV .ps thead th{font-size:9.5pt;padding:5px 2px}#printV .ps td.nm{font-size:12pt}
+ #printV .ps tfoot td{font-size:13pt}
+ /* 시간대별 */
+ #printV h3{font-size:12.5pt;margin:13px 0 6px;color:#1f3a5c;font-weight:900}#printV h3 span{font-size:9pt;color:#777;font-weight:600;margin-left:6px}
+ #printV .ph{border-width:1.5px}
+ #printV .ph td,#printV .ph th{font-size:11pt;padding:3px 2px;font-weight:800}#printV .ph thead th{font-size:8.5pt;padding:4px 1px}
+ #printV .ph td.nm{font-size:10.5pt;padding-left:8px}#printV .ph .no{width:20px;height:20px;line-height:20px;font-size:8.5pt;border-radius:6px;margin-right:5px}
+ #printV .ph td.h1{background:#ffe9e9!important}#printV .ph td.h2{background:#ffc9c9!important}#printV .ph td.h3{background:#ff9d9d!important}
+ #printV .ph td.b{background:#eceef2!important;font-weight:900}
+ #printV .ph tfoot td{font-size:10.5pt}
+ #printV .pt tfoot td.nm,#printV .ps tfoot td.nm,#printV .ph tfoot td.nm,#printV .pt tfoot td.b,#printV .ps tfoot td.b,#printV .ph tfoot td.b,#printV .ph tfoot td{background:#1f3a5c!important;color:#fff!important;border-left:0}
+ #printV .pt tfoot td.am,#printV .ps tfoot td.am{background:#c98a00!important;color:#fff!important;border-left:0}
+ #printV .pt tfoot td.pm,#printV .ps tfoot td.pm{background:#3b68b0!important;color:#fff!important;border-left:0}
+ #printV .pn{font-size:8.5pt;margin-top:8px;color:#777}
 }
 @media print{header .hact,#aedge,.sech .tbtn{display:none!important}body{background:#fff}.sec,.kpi{break-inside:avoid}}
 </style>
@@ -346,7 +378,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221g</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221h</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -446,7 +478,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221g';
+const VER='1221h';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -628,24 +660,26 @@ function prodSheet(){const B=D.byDay||{},O=offDay(),R=rows(),okk=k=>/^\d{4}-\d{2
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일 ('+WD[x.getDay()]+')'};
  const now=new Date(),stamp=(now.getMonth()+1)+'/'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  const z=n=>n?fmt(n):'';
+ const nm=n=>{const m=String(n).match(/^(\d{1,2})\s*(.*)$/);return m?'<span class="no">'+m[1].padStart(2,'0')+'</span>'+esc(m[2]):esc(n)};
+ const dparts=d=>{const x=new Date(d+'T00:00:00');return'<div class="pdate"><b>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'</b><span>'+WD[x.getDay()]+'요일</span></div>'};
  // 시간대별: 이 기기에 주문 명단이 있을 때만 (이름·연락처는 넣지 않아요)
  const L=(typeof OON!=='undefined'?OON.list:[]).concat(typeof OOFF!=='undefined'?OOFF:[]);
  const hourTable=d=>{const rowsD=L.filter(o=>o.d===d);if(!rowsD.length)return'';const H={},per={};
   rowsD.forEach(o=>{const id=itemId(o.p);if(!id)return;const m=String(o.h||'').match(/^(\d{1,2})/),hh=m?String(+m[1]).padStart(2,'0'):'미정';H[hh]=1;(per[id]=per[id]||{})[hh]=(per[id][hh]||0)+N(o.q)});
   const hs=Object.keys(H).sort((a,b)=>(a==='미정')-(b==='미정')||a.localeCompare(b));if(!hs.length)return'';const tot={};
-  return'<h3>시간대별 픽업 (주문 명단 기준)</h3><table class="ph"><thead><tr><th class="nm">제품</th>'+hs.map(h=>'<th class="'+(h!=='미정'&&+h>=13?'pm':'am')+'">'+(h==='미정'?'시간<br>미정':(+h)+'시')+'</th>').join('')+'<th>계</th></tr></thead><tbody>'+
-   R.filter(r=>per[r.id]).map(r=>{let t=0;return'<tr><td class="nm">'+esc(r.n)+'</td>'+hs.map(h=>{const q=N(per[r.id][h]);t+=q;tot[h]=(tot[h]||0)+q;return'<td>'+z(q)+'</td>'}).join('')+'<td class="b">'+t+'</td></tr>'}).join('')+
+  return'<h3>시간대별 픽업<span>주문 명단 기준 · 색이 진할수록 많이 나가는 시간</span></h3><table class="ph"><thead><tr><th class="nm">제품</th>'+hs.map(h=>'<th class="'+(h!=='미정'&&+h>=13?'pm':'am')+'">'+(h==='미정'?'시간<br>미정':(+h)+'시')+'</th>').join('')+'<th>계</th></tr></thead><tbody>'+
+   R.filter(r=>per[r.id]).map(r=>{let t=0;return'<tr><td class="nm">'+nm(r.n)+'</td>'+hs.map(h=>{const q=N(per[r.id][h]);t+=q;tot[h]=(tot[h]||0)+q;return'<td class="'+(q>=6?'h3':q>=3?'h2':q?'h1':'')+'">'+z(q)+'</td>'}).join('')+'<td class="b">'+t+'</td></tr>'}).join('')+
    '</tbody><tfoot><tr><td class="nm">합계</td>'+hs.map(h=>'<td>'+z(tot[h])+'</td>').join('')+'<td class="b">'+Object.values(tot).reduce((a,b)=>a+b,0)+'</td></tr></tfoot></table>'};
  const page=d=>{let A=0,P=0;const body=R.map(r=>{const aB=v(B,d,'am',r.id),aO=v(O,d,'am',r.id),pB=v(B,d,'pm',r.id),pO=v(O,d,'pm',r.id),a=aB+aO,p=pB+pO;A+=a;P+=p;if(!a&&!p)return'';
    const sub=(x,y)=>(x&&y)?'<small>온 '+x+' · 오프 '+y+'</small>':(y?'<small>오프라인</small>':'');
-   return'<tr><td class="nm">'+esc(r.n)+'</td><td class="am">'+z(a)+sub(aB,aO)+'</td><td class="pm">'+z(p)+sub(pB,pO)+'</td><td class="b">'+(a+p)+'</td></tr>'}).join('');
-  return'<section class="pp"><div class="phd"><h1>'+lab(d)+' 케이크 생산표</h1><span>PC이촌점 · '+stamp+' 출력</span></div>'+
-   '<div class="pk3"><div class="am"><b>오전 픽업 (13시 전)</b><i>'+A+'</i>개</div><div class="pm"><b>오후 픽업 (13시부터)</b><i>'+P+'</i>개</div><div><b>이날 합계</b><i>'+(A+P)+'</i>개</div></div>'+
-   '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">오전</th><th class="pm">오후</th><th>합계</th></tr></thead><tbody>'+(body||'<tr><td colspan="4">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td></tr></tfoot></table>'+
+   return'<tr><td class="nm">'+nm(r.n)+'</td><td class="am'+(a?'':' z0')+'">'+(a?fmt(a):'–')+sub(aB,aO)+'</td><td class="pm'+(p?'':' z0')+'">'+(p?fmt(p):'–')+sub(pB,pO)+'</td><td class="b">'+(a+p)+'</td></tr>'}).join('');
+  return'<section class="pp"><div class="phd">'+dparts(d)+'<div class="ptitle"><h1>🎄 케이크 생산표</h1><span>PC이촌점 · '+stamp+' 출력</span></div></div>'+
+   '<div class="pk3"><div class="am"><b>☀️ 오전 픽업 · 13시 전</b><i>'+A+'</i><em>개</em></div><div class="pm"><b>🌙 오후 픽업 · 13시부터</b><i>'+P+'</i><em>개</em></div><div class="tt"><b>이날 합계</b><i>'+(A+P)+'</i><em>개</em></div></div>'+
+   '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">☀️ 오전</th><th class="pm">🌙 오후</th><th>합계</th></tr></thead><tbody>'+(body||'<tr><td colspan="4">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td></tr></tfoot></table>'+
    hourTable(d)+'<p class="pn">온라인(해피오더 등) + 오프라인(특납·매장) 합계 · 시간이 없는 주문은 오전에 넣었어요 · 수량이 바뀌면 다시 출력하세요</p></section>'};
  // 여러 날짜면 첫 장에 요약표
- let sum='';if(days.length>1){const tot=days.map(()=>[0,0]);sum='<section class="pp"><div class="phd"><h1>케이크 생산 요약 ('+lab(days[0]).replace(/ \(.\)/,'')+' ~ '+lab(days[days.length-1]).replace(/ \(.\)/,'')+')</h1><span>PC이촌점 · '+stamp+' 출력</span></div><table class="pt ps"><thead><tr><th class="nm" rowspan="2">제품</th>'+days.map(d=>'<th colspan="2">'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')</th>').join('')+'<th rowspan="2">합계</th></tr><tr>'+days.map(()=>'<th class="am">오전</th><th class="pm">오후</th>').join('')+'</tr></thead><tbody>'+
-   R.map(r=>{let t=0;const c=days.map((d,i)=>{const a=v(B,d,'am',r.id)+v(O,d,'am',r.id),p=v(B,d,'pm',r.id)+v(O,d,'pm',r.id);t+=a+p;tot[i][0]+=a;tot[i][1]+=p;return'<td class="am">'+z(a)+'</td><td class="pm">'+z(p)+'</td>'}).join('');return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="b">'+z(t)+'</td></tr>'}).join('')+
+ let sum='';if(days.length>1){const tot=days.map(()=>[0,0]);sum='<section class="pp"><div class="phd"><div class="pdate"><b>'+(+days[0].slice(8,10))+'~'+(+days[days.length-1].slice(8,10))+'</b><span>'+(+days[0].slice(5,7))+'월</span></div><div class="ptitle"><h1>🎄 케이크 생산 요약</h1><span>PC이촌점 · '+stamp+' 출력</span></div></div><table class="pt ps"><thead><tr><th class="nm" rowspan="2">제품</th>'+days.map(d=>'<th colspan="2">'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')</th>').join('')+'<th rowspan="2">합계</th></tr><tr>'+days.map(()=>'<th class="am">오전</th><th class="pm">오후</th>').join('')+'</tr></thead><tbody>'+
+   R.map(r=>{let t=0;const c=days.map((d,i)=>{const a=v(B,d,'am',r.id)+v(O,d,'am',r.id),p=v(B,d,'pm',r.id)+v(O,d,'pm',r.id);t+=a+p;tot[i][0]+=a;tot[i][1]+=p;return'<td class="am">'+z(a)+'</td><td class="pm">'+z(p)+'</td>'}).join('');return'<tr><td class="nm">'+nm(r.n)+'</td>'+c+'<td class="b">'+z(t)+'</td></tr>'}).join('')+
    '</tbody><tfoot><tr><td class="nm">합계</td>'+tot.map(x=>'<td class="am">'+x[0]+'</td><td class="pm">'+x[1]+'</td>').join('')+'<td class="b">'+tot.reduce((s,x)=>s+x[0]+x[1],0)+'</td></tr></tfoot></table></section>'}
  const el=$('#printV');el.innerHTML=sum+days.map(page).join('');document.body.classList.add('printing');
  const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
