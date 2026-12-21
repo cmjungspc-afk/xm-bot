@@ -311,6 +311,32 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 @media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:26px}}
 @media (max-width:560px){header{padding:12px 12px 10px}h1{font-size:18px}.hsub{font-size:12px}.hact{width:calc(100% - 44px);margin-right:44px;justify-content:space-between}main{padding:12px 10px 30px}.kpis{gap:8px}.kpi{padding:10px 11px}.kpi h3{font-size:11.5px;line-height:1.35}.kpi .v{font-size:24px}.kpi .s{font-size:11.5px}
  table{font-size:13px;width:auto;min-width:0}th,td{padding:7px 6px}.rate .rb{width:34px}th.nm,td.nm{min-width:104px;max-width:118px;white-space:normal;word-break:keep-all;line-height:1.3;font-size:12.5px}.sech h2{font-size:15px}.hint.ch{display:none}.in{width:50px}.in.w{width:68px}.in.nmi{width:100px}.stp button{width:28px}}
+#printV{display:none}
+#psBtn{background:#1f3a5c;border-color:#1f3a5c;color:#fff;font-weight:800}
+@media print{
+ @page{size:A4 portrait;margin:11mm}
+ body.printing>*:not(#printV){display:none!important}
+ body.printing{background:#fff!important;color:#000!important}
+ body.printing #printV{display:block!important;font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:#000}
+ #printV .pp{break-after:page;page-break-after:always}#printV .pp:last-child{break-after:auto;page-break-after:auto}
+ #printV .phd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #000;padding-bottom:6px;margin-bottom:10px}
+ #printV h1{font-size:24pt;margin:0;font-weight:900}#printV .phd span{font-size:10pt}
+ #printV h3{font-size:13pt;margin:14px 0 6px}
+ #printV .pk3{display:flex;gap:8px;margin-bottom:10px}#printV .pk3>div{flex:1;border:2px solid #000;border-radius:8px;padding:6px 10px;font-size:11pt}
+ #printV .pk3 b{display:block;font-size:10pt}#printV .pk3 i{font-style:normal;font-size:26pt;font-weight:900;margin-right:2px}
+ #printV table{width:100%;border-collapse:collapse}
+ #printV th,#printV td{border:1.5px solid #000;padding:5px 8px;text-align:center;font-size:15pt;font-weight:800}
+ #printV th,#printV td{position:static!important;color:#000!important;top:auto!important;left:auto!important;box-shadow:none!important}
+ #printV th{font-size:11pt;background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printV td.nm,#printV th.nm{text-align:left;font-size:13pt;white-space:nowrap}
+ #printV .pt td.am,#printV .pt td.pm{font-size:20pt;width:17%}#printV .pt td.b{font-size:20pt;width:14%;background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printV td small{display:block;font-size:8pt;font-weight:500}
+ #printV td.ck{font-size:10pt;font-weight:500;white-space:nowrap;width:22%}
+ #printV tfoot td{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printV .ps td,#printV .ps td.am,#printV .ps td.pm,#printV .ps td.b{font-size:13pt;width:auto;padding:5px 4px}#printV .ps th{font-size:9.5pt;padding:4px 2px}
+ #printV .ph td,#printV .ph th{font-size:11pt;padding:3px 4px}#printV .ph th{font-size:9pt}
+ #printV .pn{font-size:9pt;margin-top:8px}
+}
 @media print{header .hact,#aedge,.sech .tbtn{display:none!important}body{background:#fff}.sec,.kpi{break-inside:avoid}}
 </style>
 </head>
@@ -320,7 +346,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221e</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221f</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -329,6 +355,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   </div>
  </div>
 </header>
+<div id="printV"></div>
 <nav class="vtabs" role="tablist"><button type="button" class="on" data-v="stat"><i>📊</i><span>예약 현황</span></button><button type="button" data-v="ord"><i>📋</i><span>주문 명단</span></button><button type="button" data-v="tent"><i>⛺</i><span>텐트 보유수량</span></button><button type="button" data-v="mat"><i>🍓</i><span>딸기·생크림</span></button><button type="button" data-v="label"><i>🏷️</i><span>라벨봇</span></button></nav>
 
 <main id="statV">
@@ -352,6 +379,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 
  <section class="sec" aria-labelledby="t3">
   <div class="sech"><h2 id="t3">일자별 케이크 수량 (픽업일 기준)</h2><span class="hint ch" id="dayHint"></span>
+   <button type="button" class="tbtn" id="psBtn">🖨 기사용 출력</button>
    <span class="dtabs" role="tablist"><button type="button" class="tbtn on" data-m="all">전체</button><button type="button" class="tbtn" data-m="on">온라인</button><button type="button" class="tbtn" data-m="off">오프라인</button></span></div>
   <div class="dadd" id="dadd"><b>오프라인 입력</b><span>칸을 눌러 특납·매장 예약 수량을 적으면 바로 저장되고, 위 표의 오프라인 수량에 합쳐져요.</span><input type="date" id="dnew" aria-label="추가할 날짜"><button type="button" class="tbtn" id="dnewB">날짜 추가</button><button type="button" class="tbtn" id="dFromList">📋 주문 명단 시간으로 다시 세기</button></div>
   <div class="dchips" id="dchips"></div>
@@ -418,7 +446,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221e';
+const VER='1221f';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -591,6 +619,38 @@ $('#dFromList').addEventListener('click',()=>{const go=()=>{if(!OOFF.length){toa
   const O={};let tq=0,skip=0,noT=0;OOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d){skip+=N(o.q);return}const hf=halfOf(o.h);if(!o.h)noT+=N(o.q);const k=dkey(o.d,hf);O[k]=O[k]||{};O[k][id]=(O[k][id]||0)+N(o.q);tq+=N(o.q)});
   if(!confirm('오프라인 날짜별 수량을 주문 명단 기준으로 다시 셀까요?\n총 '+tq+'개'+(noT?' (시간 없는 '+noT+'개는 오전으로)':'')+(skip?'\n케이크 이름·날짜를 모르는 '+skip+'개는 빠져요':'')))return;saveOff(O);toast('주문 명단 기준으로 다시 셌어요')};
  if(USER)go();else login(go)});
+// ---------- 기사용 출력 (날짜별 생산표) ----------
+function prodSheet(){const B=D.byDay||{},O=offDay(),R=rows(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
+ const ds={};[B,O].forEach(M=>Object.keys(M).filter(okk).forEach(k=>ds[k.slice(0,10)]=1));const allDays=Object.keys(ds).sort();
+ if(!allDays.length){toast('아직 날짜별 수량이 없어요');return}
+ const days=DSEL?[DSEL]:allDays;
+ const one=(M,k,id)=>N(M[k]&&M[k][id]),v=(M,d,hf,id)=>hf==='am'?one(M,d+'|am',id)+one(M,d,id):one(M,d+'|pm',id);
+ const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'월 '+(+d.slice(8,10))+'일 ('+WD[x.getDay()]+')'};
+ const now=new Date(),stamp=(now.getMonth()+1)+'/'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const z=n=>n?fmt(n):'';
+ // 시간대별: 이 기기에 주문 명단이 있을 때만 (이름·연락처는 넣지 않아요)
+ const L=(typeof OON!=='undefined'?OON.list:[]).concat(typeof OOFF!=='undefined'?OOFF:[]);
+ const hourTable=d=>{const rowsD=L.filter(o=>o.d===d);if(!rowsD.length)return'';const H={},per={};
+  rowsD.forEach(o=>{const id=itemId(o.p);if(!id)return;const m=String(o.h||'').match(/^(\d{1,2})/),hh=m?String(+m[1]).padStart(2,'0'):'미정';H[hh]=1;(per[id]=per[id]||{})[hh]=(per[id][hh]||0)+N(o.q)});
+  const hs=Object.keys(H).sort((a,b)=>(a==='미정')-(b==='미정')||a.localeCompare(b));if(!hs.length)return'';const tot={};
+  return'<h3>시간대별 픽업 (주문 명단 기준)</h3><table class="ph"><thead><tr><th class="nm">제품</th>'+hs.map(h=>'<th class="'+(h!=='미정'&&+h>=13?'pm':'am')+'">'+(h==='미정'?'시간<br>미정':(+h)+'시')+'</th>').join('')+'<th>계</th></tr></thead><tbody>'+
+   R.filter(r=>per[r.id]).map(r=>{let t=0;return'<tr><td class="nm">'+esc(r.n)+'</td>'+hs.map(h=>{const q=N(per[r.id][h]);t+=q;tot[h]=(tot[h]||0)+q;return'<td>'+z(q)+'</td>'}).join('')+'<td class="b">'+t+'</td></tr>'}).join('')+
+   '</tbody><tfoot><tr><td class="nm">합계</td>'+hs.map(h=>'<td>'+z(tot[h])+'</td>').join('')+'<td class="b">'+Object.values(tot).reduce((a,b)=>a+b,0)+'</td></tr></tfoot></table>'};
+ const page=d=>{let A=0,P=0;const body=R.map(r=>{const aB=v(B,d,'am',r.id),aO=v(O,d,'am',r.id),pB=v(B,d,'pm',r.id),pO=v(O,d,'pm',r.id),a=aB+aO,p=pB+pO;A+=a;P+=p;if(!a&&!p)return'';
+   const sub=(x,y)=>(x&&y)?'<small>온 '+x+' · 오프 '+y+'</small>':(y?'<small>오프라인</small>':'');
+   return'<tr><td class="nm">'+esc(r.n)+'</td><td class="am">'+z(a)+sub(aB,aO)+'</td><td class="pm">'+z(p)+sub(pB,pO)+'</td><td class="b">'+(a+p)+'</td><td class="ck">☐ 오전　☐ 오후</td></tr>'}).join('');
+  return'<section class="pp"><div class="phd"><h1>'+lab(d)+' 케이크 생산표</h1><span>PC이촌점 · '+stamp+' 출력</span></div>'+
+   '<div class="pk3"><div class="am"><b>오전 픽업 (13시 전)</b><i>'+A+'</i>개</div><div class="pm"><b>오후 픽업 (13시부터)</b><i>'+P+'</i>개</div><div><b>이날 합계</b><i>'+(A+P)+'</i>개</div></div>'+
+   '<table class="pt"><thead><tr><th class="nm">제품</th><th class="am">오전</th><th class="pm">오후</th><th>합계</th><th>완료 체크</th></tr></thead><tbody>'+(body||'<tr><td colspan="5">이날은 픽업 케이크가 없어요</td></tr>')+'</tbody><tfoot><tr><td class="nm">합계</td><td class="am">'+A+'</td><td class="pm">'+P+'</td><td class="b">'+(A+P)+'</td><td></td></tr></tfoot></table>'+
+   hourTable(d)+'<p class="pn">온라인(해피오더 등) + 오프라인(특납·매장) 합계 · 시간이 없는 주문은 오전에 넣었어요 · 수량이 바뀌면 다시 출력하세요</p></section>'};
+ // 여러 날짜면 첫 장에 요약표
+ let sum='';if(days.length>1){const tot=days.map(()=>[0,0]);sum='<section class="pp"><div class="phd"><h1>케이크 생산 요약 ('+lab(days[0]).replace(/ \(.\)/,'')+' ~ '+lab(days[days.length-1]).replace(/ \(.\)/,'')+')</h1><span>PC이촌점 · '+stamp+' 출력</span></div><table class="pt ps"><thead><tr><th class="nm" rowspan="2">제품</th>'+days.map(d=>'<th colspan="2">'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')</th>').join('')+'<th rowspan="2">합계</th></tr><tr>'+days.map(()=>'<th class="am">오전</th><th class="pm">오후</th>').join('')+'</tr></thead><tbody>'+
+   R.map(r=>{let t=0;const c=days.map((d,i)=>{const a=v(B,d,'am',r.id)+v(O,d,'am',r.id),p=v(B,d,'pm',r.id)+v(O,d,'pm',r.id);t+=a+p;tot[i][0]+=a;tot[i][1]+=p;return'<td class="am">'+z(a)+'</td><td class="pm">'+z(p)+'</td>'}).join('');return'<tr><td class="nm">'+esc(r.n)+'</td>'+c+'<td class="b">'+z(t)+'</td></tr>'}).join('')+
+   '</tbody><tfoot><tr><td class="nm">합계</td>'+tot.map(x=>'<td class="am">'+x[0]+'</td><td class="pm">'+x[1]+'</td>').join('')+'<td class="b">'+tot.reduce((s,x)=>s+x[0]+x[1],0)+'</td></tr></tfoot></table></section>'}
+ const el=$('#printV');el.innerHTML=sum+days.map(page).join('');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ setTimeout(()=>{try{window.print()}catch(e){}setTimeout(done,60000)},150)}
+$('#psBtn').addEventListener('click',prodSheet);
 // ---------- 칸 눌러서 고치기 ----------
 let EDITING=null;
 const cellSel=el=>'input.in'+['id','k','d','src','i','f'].filter(a=>el.dataset[a]!=null).map(a=>'[data-'+a+'="'+el.dataset[a]+'"]').join('');
