@@ -320,7 +320,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1220c</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221a</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -397,7 +397,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
    <select id="oCh" aria-label="채널"><option value="">전체 채널</option><option value="on">온라인</option><option value="off">오프라인</option></select>
    <select id="oPk" aria-label="픽업"><option value="">픽업 전체</option><option value="no">미픽업만</option><option value="yes">픽업 완료만</option></select>
    <select id="oDay" aria-label="요청일"><option value="">전체 날짜</option></select>
-   <span class="osearch"><input type="search" id="oQ" placeholder="이름·상품·번호" aria-label="이름 검색"><button type="button" id="oQB">🔍 이름 검색</button></span>
+   <span class="osearch"><input type="search" id="oQ" placeholder="이름·연락처·주문번호" aria-label="이름 검색"><button type="button" id="oQB">🔍 이름 검색</button></span>
   </div>
   <div class="oform" id="oForm" hidden>
    <input id="fP" placeholder="주문상품" list="oItems"><datalist id="oItems"></datalist>
@@ -418,7 +418,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1220c';
+const VER='1221a';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -794,7 +794,7 @@ function renderOrd(){
  $('#oDay').innerHTML='<option value="">전체 날짜</option>'+days.map(d=>'<option value="'+d+'"'+(d===sel?' selected':'')+'>'+(+d.slice(5,7))+'/'+(+d.slice(8,10))+'('+WD[new Date(d+'T00:00:00').getDay()]+')</option>').join('');
  const ch=$('#oCh').value,q=$('#oQ').value.trim().toLowerCase(),dv=$('#oDay').value,pk=$('#oPk').value;
  const ordOf=o=>{const id=itemId(o.p);return id?N(D.items[id].ord):99};
- const L=all.filter(o=>(!ODIFF||(o.off&&ODIFF.has(o.d+'|'+itemId(o.p))))&&(!ch||(ch==='off')===!!o.off)&&(!dv||o.d===dv)&&(!pk||(pk==='yes')===!!PK[o.k])&&(!q||(o.p+' '+itemName(o.p)+' '+o.n+' '+o.t+' '+o.ch+' '+(o.m||'')).toLowerCase().includes(q)))
+ const L=all.filter(o=>(!ODIFF||(o.off&&ODIFF.has(o.d+'|'+itemId(o.p))))&&(!ch||(ch==='off')===!!o.off)&&(!dv||o.d===dv)&&(!pk||(pk==='yes')===!!PK[o.k])&&(!q||(o.p+' '+itemName(o.p)+' '+o.n+' '+o.t+' '+String(o.t||'').replace(/\D/g,'')+' '+o.ch+' '+(o.m||'')+' '+(o.off?'':String(o.k||''))).toLowerCase().includes(q)))
   .sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||(a.h||'99').localeCompare(b.h||'99')||ordOf(a)-ordOf(b)||(a.n||'').localeCompare(b.n||''));
  const grp={};L.forEach(o=>{const k=o.d||'';const g=(grp[k]=grp[k]||{n:0,q:0,p:0});g.n++;g.q+=o.q;if(PK[o.k])g.p++});
  let h='',cur=null;const dash='<span style="opacity:.4">-</span>';
