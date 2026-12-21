@@ -196,6 +196,23 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #mtbl .tg{display:inline-block;font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle}
 #mtbl tbody tr:nth-child(even):not(.today) td{background-color:light-dark(#faf7f3,#1f1c1a)}
 @media (max-width:560px){.mtcards{margin-left:10px;margin-right:10px;grid-template-columns:1fr 1fr;gap:8px}.mtc{flex-wrap:wrap;padding:10px;gap:4px 8px}.mtc .ic{font-size:22px}.mtc .tx b{font-size:14px}.mtc .vv{width:100%;flex-direction:row;align-items:baseline;justify-content:space-between}.mtc .vv b{font-size:26px}.mthero{margin:12px 10px 0}#mtbl{font-size:14px}#mtbl th,#mtbl td{padding:8px 6px}#mtbl td.num{font-size:16px;min-width:56px}#mtbl td.nm{min-width:80px}}
+#dhours{padding:0 0 6px}
+.hhw{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:light-dark(#fff1f1,#2c1a1b);border:1px solid var(--red2);font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hhw .tbtn{background:var(--red);border-color:var(--red);color:#fff}
+.hht{padding:14px 14px 4px;font-weight:900;font-size:16px}.hht span{font-weight:500;font-size:12.5px;color:var(--mute);margin-left:8px}
+.hhn{padding:10px 14px;color:var(--mute);font-size:13.5px;margin:0}
+.hhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px 6px}.hhd b{font-size:16px;font-weight:900;color:var(--red2)}.hhd span{font-size:13.5px;font-weight:700;color:var(--mute)}
+table.hh{min-width:0;width:auto;font-size:15px;border-collapse:collapse;margin:0 14px 4px}
+table.hh th,table.hh td{padding:6px 0;text-align:center;min-width:38px;border-bottom:1px solid var(--line)}
+table.hh thead th{position:static;font-size:12.5px;font-weight:800;color:#fff;background:#1f3a5c;padding:6px 4px;border-bottom:0}
+table.hh thead th.am{background:#a8740a}table.hh thead th.pm{background:#2f5b9a}table.hh thead th.un{background:#5a6472}
+table.hh td{font-weight:800;font-size:16px}
+table.hh td.nm,table.hh th.nm{text-align:left;padding-left:10px;padding-right:12px;white-space:nowrap;min-width:110px;position:sticky;left:0;z-index:1;background:var(--panel)}
+table.hh thead th.nm{background:#1f3a5c}
+table.hh td.am{background-color:light-dark(#fffaf0,#29241a)}table.hh td.pm{background-color:light-dark(#f4f7fd,#1c2330)}table.hh td.un{color:var(--mute)}
+table.hh td.h1{background-color:light-dark(#ffe9e9,#4a2426)}table.hh td.h2{background-color:light-dark(#ffc9c9,#6e2a2e)}table.hh td.h3{background-color:light-dark(#ff9d9d,#983338);color:light-dark(#5a0000,#fff)}
+table.hh td.sum{font-weight:900;background:var(--sumbg);min-width:46px}
+table.hh tfoot td{background:#1f3a5c;color:#fff;font-weight:900;border-bottom:0}
+table.hh .no{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:7px;background:var(--red);color:#fff;font-size:11px;font-weight:900;text-align:center;margin-right:7px;vertical-align:middle}
 /* 주문 명단 */
 .vtabs{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:1280px;margin:0 auto;padding:10px 14px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .vtabs button{--c1:#b8121d;--c2:#e0444c;--tint:light-dark(#fdecec,#2c1a1b);grid-column:span 2;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid color-mix(in srgb,var(--c1) 35%,transparent);background:var(--tint);color:var(--c1);border-radius:16px;padding:10px 10px;font-weight:900;font-size:16px;letter-spacing:-.02em;cursor:pointer;min-height:58px;box-shadow:0 3px 0 color-mix(in srgb,var(--c1) 30%,transparent);transition:transform .08s,box-shadow .15s,background .15s}
@@ -379,7 +396,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221k</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1221m</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -418,6 +435,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <div class="dchips" id="dchips"></div>
   <div class="dsumbar" id="dsumbar"></div>
   <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
+  <div id="dhours"></div>
  </section>
 
  <section class="sec" aria-labelledby="t2">
@@ -479,7 +497,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1221k';
+const VER='1221m';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -603,6 +621,28 @@ let DM='all';
 const HALF={am:'오전',pm:'오후','':'시간 미정'};
 const halfOf=h=>{const m=String(h||'').match(/^(\d{1,2})/);if(!m)return'am';return +m[1]<13?'am':'pm'};
 const dkey=(d,hf)=>hf?d+'|'+hf:d;
+// 시간 단위 픽업표 (주문 명단 기준 · 이름·연락처 없이 숫자만)
+function renderHours(R,days,td){const el=$('#dhours');if(!el)return;
+ const LON=(typeof OON!=='undefined'&&OON.list)||[],LOFF=(typeof OOFF!=='undefined'&&OOFF)||[];
+ const L=(DM==='off'?[]:LON).concat(DM==='on'?[]:LOFF);
+ if(!LON.length&&!LOFF.length){el.innerHTML='<p class="hhn">⏰ 시간 단위 표는 주문 명단이 들어 있는 기기에서 보여요. (주문 명단 탭에서 로그인하거나 엑셀을 불러오면 나와요)</p>';return}
+ const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
+ const isPm=h=>h!=='미정'&&+h>=13,h12=h=>(+h>12?+h-12:+h)+'시',z=v=>v?fmt(v):'';
+ const nm=n=>{const m=String(n).match(/^(\d{1,2})\s*(.*)$/);return m?'<span class="no">'+m[1].padStart(2,'0')+'</span>'+esc(m[2]):esc(n)};
+ const one=d=>{const H={},per={};L.forEach(o=>{if(o.d!==d)return;const id=itemId(o.p);if(!id)return;const m=String(o.h||'').match(/^(\d{1,2})/),hh=m?String(+m[1]).padStart(2,'0'):'미정';H[hh]=1;(per[id]=per[id]||{})[hh]=(per[id][hh]||0)+N(o.q)});
+  const hs=Object.keys(H).sort((a,b)=>(a==='미정')-(b==='미정')||a.localeCompare(b));if(!hs.length)return'';
+  const nA=hs.filter(h=>h!=='미정'&&!isPm(h)).length,nP=hs.filter(isPm).length,nU=hs.includes('미정')?1:0,tot={};let A=0,P=0,all=0;
+  const body=R.filter(r=>per[r.id]).map(r=>{let t=0;return'<tr><td class="nm">'+nm(r.n)+'</td>'+hs.map(h=>{const q=N(per[r.id][h]);t+=q;tot[h]=(tot[h]||0)+q;if(isPm(h))P+=q;else A+=q;return'<td class="'+(isPm(h)?'pm':h==='미정'?'un':'am')+(q>=6?' h3':q>=3?' h2':q?' h1':'')+'">'+z(q)+'</td>'}).join('')+'<td class="sum">'+t+'</td></tr>'}).join('');all=A+P;
+  return'<div class="hhd"><b>'+lab(d)+(d===td?' · 오늘':'')+'</b><span>☀️ 오전 '+fmt(A)+' · 🌙 오후 '+fmt(P)+' · 합계 '+fmt(all)+'개</span></div><div class="tw"><table class="hh"><thead><tr><th class="nm" rowspan="2">제품</th>'+
+   (nA?'<th class="am" colspan="'+nA+'">☀️ 오전</th>':'')+(nP?'<th class="pm" colspan="'+nP+'">🌙 오후</th>':'')+(nU?'<th rowspan="2" class="un">시간<br>미정</th>':'')+'<th rowspan="2">계</th></tr><tr>'+hs.filter(h=>h!=='미정').map(h=>'<th class="'+(isPm(h)?'pm':'am')+'">'+h12(h)+'</th>').join('')+'</tr></thead><tbody>'+body+
+   '</tbody><tfoot><tr><td class="nm">합계</td>'+hs.map(h=>'<td>'+z(tot[h])+'</td>').join('')+'<td>'+all+'</td></tr></tfoot></table></div>'};
+ const html=days.map(one).filter(Boolean).join('');
+ // 위 오전·오후 표(예약 현황)의 오프라인 수량이 명단과 다르면 알려 줘요
+ let warn='';if(LOFF.length&&DM!=='on'){const A={},Bm={},O=offDay();LOFF.forEach(o=>{const id=itemId(o.p);if(!id||!o.d)return;const k=o.d+'|'+halfOf(o.h)+'|'+id;A[k]=(A[k]||0)+N(o.q)});
+  Object.keys(O).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}/.test(k))return;const d=k.slice(0,10),hf=k.length>10?k.slice(11):'am';Object.keys(O[k]||{}).forEach(id=>{const kk=d+'|'+hf+'|'+id;Bm[kk]=(Bm[kk]||0)+N(O[k][id])})});
+  const ks=new Set(Object.keys(A).concat(Object.keys(Bm)));let diff=0;ks.forEach(k=>{if(N(A[k])!==N(Bm[k]))diff++});
+  if(diff)warn='<div class="hhw">⚠ 위 표의 오프라인 오전·오후 수량이 주문 명단과 달라요 (명단에서 픽업 시간이나 주문을 고친 뒤 아직 안 맞췄어요). <button type="button" class="tbtn" id="hhFix">명단에 맞추기</button></div>'}
+ el.innerHTML=warn+'<div class="hht">⏰ 시간 단위 픽업<span>주문 명단 기준 · 2시 30분 픽업은 2시 칸 · 색이 진할수록 많이 나가는 시간</span></div>'+(html||'<p class="hhn">이 날짜에는 주문 명단에 픽업이 없어요.</p>');const fx=$('#hhFix');if(fx)fx.onclick=()=>$('#dFromList').click()}
 let DSEL=null;
 function renderDays(R){
  const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
@@ -617,7 +657,7 @@ function renderDays(R){
  if(DSEL&&!allDays.includes(DSEL))DSEL='';
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
  $('#dchips').innerHTML=allDays.length?'<button type="button" data-ds=""'+(DSEL===''?' class="on"':'')+'>전체 날짜</button>'+allDays.map(d=>'<button type="button" data-ds="'+d+'"'+(DSEL===d?' class="on"':'')+'>'+lab(d)+(d===td?' · 오늘':'')+'</button>').join(''):'';
- if(!allDays.length){$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
+ if(!allDays.length){$('#dhours').innerHTML='';$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const days=DSEL?[DSEL]:allDays,single=!!DSEL;
  const cols=[];days.forEach(d=>['am','pm'].forEach((hf,j)=>cols.push({d,hf,first:j===0})));
  const tc=c=>(c.d===td&&!single?' today':'')+(c.first?' dg':'')+' '+c.hf;
@@ -637,6 +677,7 @@ function renderDays(R){
  $('#dtf').innerHTML='<tr><td class="nm">합계</td><td class="num">'+fmt(all)+'</td>'+cols.map((c,i)=>'<td class="num'+tc(c)+'">'+z(col[i])+'</td>').join('')+'</tr>';
  if(single){const a=col[0],p=col[1];$('#dsumbar').innerHTML='<div class="dsc am"><h4>☀️ '+lab(DSEL)+' 오전 픽업 (13시 전)</h4><div class="v num">'+fmt(a)+'<small>개</small></div></div><div class="dsc pm"><h4>🌙 '+lab(DSEL)+' 오후 픽업 (13시부터)</h4><div class="v num">'+fmt(p)+'<small>개</small></div></div><div class="dsc"><h4>이날 합계</h4><div class="v num">'+fmt(a+p)+'<small>개</small></div></div>'}
  else $('#dsumbar').innerHTML='';
+ renderHours(R,days,td);
  $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약 · 칸을 눌러 적어요':'온라인 + 오프라인')+' · 오전 = 13시 전(시간 없으면 오전)';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#dchips [data-ds]');if(!b)return;DSEL=b.dataset.ds;renderDays(rows());markCells()});
@@ -1009,7 +1050,7 @@ $('#mtbl').addEventListener('change',e=>{const t=e.target;if(!t.matches('input.i
 $('#mtbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.in'))e.target.blur()});
 document.querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;
  document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));$('#statV').hidden=v!=='stat';$('#ordV').hidden=v!=='ord';$('#tentV').hidden=v!=='tent';$('#labelV').hidden=v!=='label';$('#matV').hidden=v!=='mat';if(v==='label'&&!$('#labelF').src)$('#labelF').src='https://cmjungspc-afk.github.io/ichon-schedule/label/index.html';
- if(v==='ord')renderOrd();else if(v==='tent')renderTent();else if(v==='mat')renderMat();else renderChart(rows());try{localStorage.setItem('xmbot_view',v)}catch(e){}});
+ if(v==='ord')renderOrd();else if(v==='tent')renderTent();else if(v==='mat')renderMat();else{renderChart(rows());renderDays(rows());markCells()}try{localStorage.setItem('xmbot_view',v)}catch(e){}});
 // ---------- 명단 ↔ 현황 점검 ----------
 let ODIFF=null;
 function renderCheck(){const el=$('#oChk');if(!el)return;if(!OOFF.length){el.innerHTML='';return}
@@ -1093,7 +1134,7 @@ async function onRemote(d,first,force){REMOTE=d;if(!d||!d.ct){if(first&&OKEY&&(O
  if(!force&&first&&dirty&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
  try{const o=await dec(d);if(PREV===null)PREV=snapNow();bak('다른 기기 내용 받기 전');OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};histPush();
   localStorage.setItem(OK_ON,JSON.stringify(OON));localStorage.setItem(OK_OFF,JSON.stringify(OOFF));localStorage.setItem(PK_K,JSON.stringify(PK));localStorage.setItem(AT_K,String(N(d.at)));localStorage.setItem(BASE_K,String(N(d.at)));localStorage.removeItem('xmbot_dirty');
-  if(!EDITING)renderOrd()}catch(e){console.warn(e);SYNC_BAD=true}
+  if(!EDITING)renderOrd();if(!$('#statV').hidden&&!EDITING){renderDays(rows());markCells()}}catch(e){console.warn(e);SYNC_BAD=true}
  renderSyncBar()}
 function renderSyncBar(){const el=$('#oSync');if(!el)return;
  if(!OKEY){el.className='osync warn';el.innerHTML='🔐 이 기기는 아직 공유 명단을 못 열어요. <button type="button" class="tbtn" id="oLogin">관리자 비밀번호로 열기</button>';$('#oLogin').onclick=()=>login();return}
