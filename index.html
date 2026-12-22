@@ -396,7 +396,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1222b</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1222c</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -497,7 +497,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1222b';
+const VER='1222c';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -1149,8 +1149,9 @@ async function onRemote(d,first,force){
  let dirty=false;try{dirty=localStorage.getItem('xmbot_dirty')==='1'}catch(e){}
  if(!force&&first&&dirty&&localAt()>N(d.at)&&(OON.list.length||OOFF.length)){pushOrd();return}
  if(!force&&!first&&USER&&(PUSHING||localAt()!==baseAt())){pushOrd();return}   // 내 쪽에 아직 안 보낸 수정이 있으면 겹침 처리(pushOrd)에 맡겨요
- try{const o=await dec(d);SYNC_BAD=false;if(PREV===null)PREV=snapNow();bak('다른 기기 내용 받기 전');OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};
-  let re=false;if(USER)for(const k in PKP){if(PKP[k]){if(!PK[k]){PK[k]=PKP[k];re=true}}else if(PK[k]){delete PK[k];re=true}}
+ try{const o=await dec(d);SYNC_BAD=false;if(PREV===null)PREV=snapNow();bak('다른 기기 내용 받기 전');const minePk=PK,unsent=USER&&localAt()!==baseAt()&&localAt()!==N(d.at);OON=o.on||{list:[],file:''};OOFF=o.off||[];PK=o.pk||{};
+  let re=false,nm=0;if(unsent){const live={};OON.list.forEach(x=>live[x.k]=1);OOFF.forEach(x=>live[x.k]=1);for(const k in minePk)if(minePk[k]&&!PK[k]&&live[k]&&!(k in PKP)){PK[k]=minePk[k];re=true;nm++}}   // 이 기기에만 남아 있던 픽업 체크는 버리지 않고 합쳐요
+  if(nm)setTimeout(()=>toast('이 기기에만 있던 픽업 체크 '+nm+'개를 합쳤어요'),300);if(USER)for(const k in PKP){if(PKP[k]){if(!PK[k]){PK[k]=PKP[k];re=true}}else if(PK[k]){delete PK[k];re=true}}
   histPush();
   localStorage.setItem(OK_ON,JSON.stringify(OON));localStorage.setItem(OK_OFF,JSON.stringify(OOFF));localStorage.setItem(PK_K,JSON.stringify(PK));localStorage.setItem(BASE_K,String(N(d.at)));
   if(re){localStorage.setItem(AT_K,String(Date.now()));localStorage.setItem('xmbot_dirty','1');PUSH_AGAIN=true;if(!PUSHING)setTimeout(pushOrd,60)}else{for(const k in PKP)delete PKP[k];localStorage.setItem(AT_K,String(N(d.at)));localStorage.removeItem('xmbot_dirty')}
