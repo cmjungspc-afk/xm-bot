@@ -200,7 +200,7 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 .hhw{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:light-dark(#fff1f1,#2c1a1b);border:1px solid var(--red2);font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hhw .tbtn{background:var(--red);border-color:var(--red);color:#fff}
 .hht{padding:14px 14px 4px;font-weight:900;font-size:16px}.hht span{font-weight:500;font-size:12.5px;color:var(--mute);margin-left:8px}
 #dleft,#oleft{padding:0 0 10px;margin-top:10px;border-top:2px solid var(--line)}table.lf{width:100%}table.lf thead th{padding:8px 6px;white-space:nowrap}table.hh.lf thead th.lfh{background:var(--red)}table.hh.lf td.lfv{font-weight:900;font-size:18px;color:var(--red2);background:light-dark(#fff1f1,#33201f)}
-table.hh.lf{width:calc(100% - 28px)!important;table-layout:auto!important}table.hh.lf td.nm,table.hh.lf th.nm{width:auto!important;min-width:136px!important;max-width:none!important;overflow:visible}table.hh.lf tfoot td.nm{background:#1f3a5c!important;color:#fff!important}#dleft .hht span,#oleft .hht span{display:block;margin:3px 0 0}
+table.hh.lf{width:calc(100% - 28px)!important;table-layout:auto!important}table.hh.lf td.nm,table.hh.lf th.nm{width:auto!important;min-width:126px!important;max-width:none!important;overflow:visible}table.hh.lf tfoot td.nm{background:#1f3a5c!important;color:#fff!important}table.hh.lf thead th.lfk{background:#1f7a4a}.lfs{padding:5px 4px!important}.lfi{width:54px;height:36px;border:1.5px solid light-dark(#8fc3a6,#3f7a5a);border-radius:9px;background:light-dark(#f3fbf6,#17261d);color:var(--ink,inherit);text-align:center;font:inherit;font-size:17px;font-weight:900}.lfi::placeholder{font-size:12.5px;font-weight:600;color:var(--mute)}.lfi:focus{outline:3px solid light-dark(#bfe5cf,#2f6a49);border-color:#1f7a4a}.lfs small{display:block;font-size:11.5px;font-weight:800;margin-top:2px;white-space:nowrap}.lfs small.ok{color:light-dark(#1f7a4a,#6fd39b)}.lfs small.no2{color:light-dark(#c4161c,#ff8a8a)}#dleft .hht span,#oleft .hht span{display:block;margin:3px 0 0}
 .hhn{padding:10px 14px;color:var(--mute);font-size:13.5px;margin:0}
 .hhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px 6px}.hhd b{font-size:16px;font-weight:900;color:var(--red2)}.hhd span{font-size:13.5px;font-weight:700;color:var(--mute)}
 table.hh{min-width:0;width:auto;font-size:15px;border-collapse:collapse;margin:0 14px 4px}
@@ -398,7 +398,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1225a</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1225b</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -501,7 +501,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1225a';
+const VER='1225b';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -647,22 +647,36 @@ function renderHours(R,days,td){const el=$('#dhours');if(!el)return;
   const ks=new Set(Object.keys(A).concat(Object.keys(Bm)));let diff=0;ks.forEach(k=>{if(N(A[k])!==N(Bm[k]))diff++});
   if(diff)warn='<div class="hhw">⚠ 위 표의 오프라인 오전·오후 수량이 주문 명단과 달라요 (명단에서 픽업 시간이나 주문을 고친 뒤 아직 안 맞췄어요). <button type="button" class="tbtn" id="hhFix">명단에 맞추기</button></div>'}
  el.innerHTML=warn+'<div class="hht">⏰ 시간 단위 픽업<span>주문 명단 기준 · 2시 30분 픽업은 2시 칸 · 색이 진할수록 많이 나가는 시간</span></div>'+(html||'<p class="hhn">이 날짜에는 주문 명단에 픽업이 없어요.</p>');const fx=$('#hhFix');if(fx)fx.onclick=()=>$('#dFromList').click()}
+// 현재 재고: 케이크마다 하나, 모든 기기 공유 (남은 수량 표 안에서 적어요)
+const stkOf=id=>{const v=(D.stk||{})[id];return v==null||v===''?null:N(v)};
+const stkSub=(v,l)=>v===null?'':v>l?'<small class="ok">'+fmt(v-l)+'개 여유</small>':v<l?'<small class="no2">'+fmt(l-v)+'개 부족</small>':'<small class="ok">딱 맞음</small>';
 // 남은 미픽업 예약 케이크: 날짜별·제품별 (주문 명단의 픽업 체크 기준, 숫자만 읽고 아무것도 저장하지 않아요)
-function renderLeft(el,days,ch,td){if(!el)return;
+function renderLeft(el,days,ch,td){if(!el)return;el._a=[days,ch,td];const fo=document.activeElement;if(fo&&fo.matches&&fo.matches('input.lfi')&&el.contains(fo))return;
  const LON=(OON&&OON.list)||[],LOFF=OOFF||[],L=(ch==='off'?[]:LON).concat(ch==='on'?[]:LOFF);
  const T0='<div class="hht">📦 남은 미픽업 예약 케이크<span>아직 픽업 체크가 안 된 예약 수량이에요</span></div>';
  if(!LON.length&&!LOFF.length){el.innerHTML=T0+'<p class="hhn">주문 명단이 보이는 기기에서만 나와요. (주문 명단 탭에서 로그인하거나 보기 링크로 열면 나와요)</p>';return}
  const single=days.length===1,lab=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')':'날짜 없음',z=v=>v?fmt(v):'';
  const nm=n=>{const m=String(n).match(/^(\d{1,2})\s*(.*)$/);return m?'<span class="no">'+m[1].padStart(2,'0')+'</span>'+esc(m[2]):esc(n)};
  const P={},left={};let A=0,K=0,LQ=0,LN=0,G=0;
- L.forEach(o=>{const d=o.d||'';if(!days.includes(d))return;const id=itemId(o.p),k=id||'?'+o.p,q=N(o.q),g=P[k]=P[k]||{n:id?D.items[id].n:o.p,o:id?N(D.items[id].ord):99,a:0,p:0,l:0,d:{}};
+ L.forEach(o=>{const d=o.d||'';if(!days.includes(d))return;const id=itemId(o.p),k=id||'?'+o.p,q=N(o.q),g=P[k]=P[k]||{id,n:id?D.items[id].n:o.p,o:id?N(D.items[id].ord):99,a:0,p:0,l:0,d:{}};
   g.a+=q;A+=q;if(PK[o.k]){g.p+=q;K+=q}else{g.l+=q;g.d[d]=(g.d[d]||0)+q;left[d]=(left[d]||0)+q;LQ+=q;LN++;if(o.gone)G+=q}});
- const R=Object.values(P).filter(g=>g.l).sort((a,b)=>a.o-b.o||String(a.n).localeCompare(String(b.n)));
+ Object.keys(D.stk||{}).forEach(id=>{if(stkOf(id)!==null&&D.items[id]&&!P[id])P[id]={id,n:D.items[id].n,o:N(D.items[id].ord),a:0,p:0,l:0,d:{}}});
+ const R=Object.values(P).filter(g=>g.l||(g.id&&stkOf(g.id)!==null)).sort((a,b)=>a.o-b.o||String(a.n).localeCompare(String(b.n)));
  const head='<div class="hhd"><b>'+(single?lab(days[0])+(days[0]===td?' · 오늘':''):'전체 날짜')+' · 남은 케이크 '+fmt(LQ)+'개</b><span>미픽업 '+fmt(LN)+'건 · 예약 '+fmt(A)+'개 중 '+fmt(K)+'개 픽업 완료</span></div>';
- let t;if(!A)t='<p class="hhn">이 날짜에는 예약이 없어요.</p>';else if(!R.length)t='<p class="hhn">✔ 남은 미픽업 케이크가 없어요. 모두 픽업됐어요.</p>';
- else if(single)t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th>예약</th><th>픽업 완료</th><th class="lfh">남은 수량</th></tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td>'+z(g.a)+'</td><td>'+z(g.p)+'</td><td class="lfv">'+fmt(g.l)+'</td></tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(A)+'</td><td>'+fmt(K)+'</td><td>'+fmt(LQ)+'</td></tr></tfoot></table></div>';
- else{const ds=days.filter(d=>left[d]);t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th class="lfh">합계</th>'+ds.map(d=>'<th>'+lab(d)+'</th>').join('')+'</tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td class="lfv">'+fmt(g.l)+'</td>'+ds.map(d=>'<td>'+z(g.d[d])+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(LQ)+'</td>'+ds.map(d=>'<td>'+fmt(left[d])+'</td>').join('')+'</tr></tfoot></table></div>'}
- el.innerHTML=T0+head+t+(G?'<p class="hhn">이 중 '+fmt(G)+'개는 해피오더 엑셀에 없는 주문이에요. 취소된 주문일 수 있으니 확인해 주세요.</p>':'')}
+ const sc=g=>{if(!g.id)return'<td></td>';const v=stkOf(g.id);return'<td class="lfs"><input class="lfi" inputmode="numeric" maxlength="4" autocomplete="off" data-id="'+g.id+'" data-l="'+(ch?'':g.l)+'" value="'+(v===null?'':v)+'" placeholder="입력" aria-label="'+esc(g.n)+' 현재 재고"><span>'+(ch?'':stkSub(v,g.l))+'</span></td>'};
+ const sv=R.map(g=>g.id?stkOf(g.id):null).filter(v=>v!==null),sT=sv.length?fmt(sv.reduce((a,b)=>a+b,0)):'';
+ let t;if(!A&&!R.length)t='<p class="hhn">이 날짜에는 예약이 없어요.</p>';else if(!R.length)t='<p class="hhn">✔ 남은 미픽업 케이크가 없어요. 모두 픽업됐어요.</p>';
+ else if(single)t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th>예약</th><th>픽업<br>완료</th><th class="lfh">남은<br>수량</th><th class="lfk">현재<br>재고</th></tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td>'+z(g.a)+'</td><td>'+z(g.p)+'</td><td class="lfv">'+fmt(g.l)+'</td>'+sc(g)+'</tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(A)+'</td><td>'+fmt(K)+'</td><td>'+fmt(LQ)+'</td><td>'+sT+'</td></tr></tfoot></table></div>';
+ else{const ds=days.filter(d=>left[d]);t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th class="lfh">남은<br>합계</th><th class="lfk">현재<br>재고</th>'+ds.map(d=>'<th>'+lab(d)+'</th>').join('')+'</tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td class="lfv">'+fmt(g.l)+'</td>'+sc(g)+ds.map(d=>'<td>'+z(g.d[d])+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(LQ)+'</td><td>'+sT+'</td>'+ds.map(d=>'<td>'+fmt(left[d])+'</td>').join('')+'</tr></tfoot></table></div>'}
+ const at=N(D.stkAt)?new Date(N(D.stkAt)):null,p2=v=>String(v).padStart(2,'0');
+ el.innerHTML=T0+head+t+(R.length?'<p class="hhn">현재 재고 칸을 눌러 적으면 바로 저장돼요.'+(at&&sv.length?' 마지막 입력 '+(at.getMonth()+1)+'/'+at.getDate()+' '+p2(at.getHours())+':'+p2(at.getMinutes()):'')+'</p>':'')+(G?'<p class="hhn">이 중 '+fmt(G)+'개는 해피오더 엑셀에 없는 주문이에요. 취소된 주문일 수 있으니 확인해 주세요.</p>':'')}
+const reLeft=()=>['#dleft','#oleft'].forEach(q=>{const el=$(q);if(el&&el._a)renderLeft(el,...el._a)});
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.matches||!t.matches('input.lfi'))return;if(!USER){t.blur();login(()=>{const el=$('#ordV').hidden?$('#dleft'):$('#oleft'),x=el.querySelector('input.lfi[data-id="'+t.dataset.id+'"]');if(x)x.focus()});return}try{t.select()}catch(x){}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('input.lfi'))return;const id=t.dataset.id,w=t.value.replace(/[^\d]/g,''),v=w===''?null:+w;if(!USER||(t.value.trim()&&v===null)){const o=stkOf(id);t.value=o===null?'':o;if(USER)toast('숫자로 적어 주세요');return}
+ t.value=v===null?'':v;D.stk=Object.assign({},D.stk);if(v===null)delete D.stk[id];else D.stk[id]=v;D.stkAt=Date.now();if(t.dataset.l!=='')t.nextElementSibling.innerHTML=stkSub(v,+t.dataset.l);
+ const at=D.stkAt;setTimeout(()=>tsave({['stk.'+id]:v===null?firebase.firestore.FieldValue.delete():v,stkAt:at}).then(ok=>{if(ok)toast('재고 저장했어요')}),0)});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('input.lfi'))return;e.preventDefault();const L=[...t.closest('table').querySelectorAll('input.lfi')],n=L[L.indexOf(t)+1];if(n)n.focus();else t.blur()});
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input.lfi'))setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input.lfi')))reLeft()},0)});
 let DSEL=null;
 function renderDays(R){
  const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
@@ -783,7 +797,7 @@ function sync(state,text){$('#dot').className='dot '+state;$('#syncT').textConte
 // ---------- Firebase ----------
 try{firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();AUTH=firebase.auth();docRef=DB.doc(DOC)}catch(e){sync('bad','오프라인')}
 if(docRef){
- docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{},tent:d.tent||{},tentAt:d.tentAt||{},mat:d.mat||null};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+ docRef.onSnapshot(sn=>{EXISTS=sn.exists;if(sn.exists){const d=sn.data()||{};D={items:d.items||{},prev:d.prev||{on:0,off:0},note:d.note||'',alias:d.alias||{},ho:d.ho||null,byDay:d.byDay||{},offDay:d.offDay||null,addApplied:d.addApplied||{},tent:d.tent||{},tentAt:d.tentAt||{},mat:d.mat||null,stk:d.stk||{},stkAt:d.stkAt||0};FROM='live';if(USER&&!d.offDay)setTimeout(()=>save('offDay',OFF_SEED),0);UPD=d.updatedAt&&d.updatedAt.toMillis?d.updatedAt.toMillis():UPD;try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
   sync(sn.metadata.fromCache?'warn':'ok',sn.metadata.fromCache?'저장된 화면':'실시간 공유 중');render();renderTent();renderMat();if(!$('#ordV').hidden&&!EDITING)renderOrd();if(TSHEET&&document.body.contains(TSHEET))TSHEET._draw();if(PEND_ADD)tryApplyAdd()},
   e=>{sync('bad','연결 안 됨');console.warn(e)});
  AUTH.onAuthStateChanged(u=>{USER=u&&u.email===ADMIN_EMAIL?u:null;AUTH_READY=true;setTimeout(()=>{if(typeof tryApplyAdd==='function')tryApplyAdd()},0);if(!USER&&EDIT)setEdit(false);if(USER&&FROM==='live'&&!D.offDay)save('offDay',OFF_SEED)});
