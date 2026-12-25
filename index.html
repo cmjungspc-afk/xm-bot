@@ -199,6 +199,8 @@ tbody tr:hover td.nm{background:light-dark(#fbf8f4,#25211e)}
 #dhours{padding:0 0 6px}
 .hhw{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:light-dark(#fff1f1,#2c1a1b);border:1px solid var(--red2);font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hhw .tbtn{background:var(--red);border-color:var(--red);color:#fff}
 .hht{padding:14px 14px 4px;font-weight:900;font-size:16px}.hht span{font-weight:500;font-size:12.5px;color:var(--mute);margin-left:8px}
+#dleft,#oleft{padding:0 0 10px;margin-top:10px;border-top:2px solid var(--line)}table.lf{width:100%}table.lf thead th{padding:8px 6px;white-space:nowrap}table.hh.lf thead th.lfh{background:var(--red)}table.hh.lf td.lfv{font-weight:900;font-size:18px;color:var(--red2);background:light-dark(#fff1f1,#33201f)}
+table.hh.lf{width:calc(100% - 28px)!important;table-layout:auto!important}table.hh.lf td.nm,table.hh.lf th.nm{width:auto!important;min-width:136px!important;max-width:none!important;overflow:visible}table.hh.lf tfoot td.nm{background:#1f3a5c!important;color:#fff!important}#dleft .hht span,#oleft .hht span{display:block;margin:3px 0 0}
 .hhn{padding:10px 14px;color:var(--mute);font-size:13.5px;margin:0}
 .hhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 14px 6px}.hhd b{font-size:16px;font-weight:900;color:var(--red2)}.hhd span{font-size:13.5px;font-weight:700;color:var(--mute)}
 table.hh{min-width:0;width:auto;font-size:15px;border-collapse:collapse;margin:0 14px 4px}
@@ -396,7 +398,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <img src="icon-192.png" alt="" width="40" height="40">
   <div class="htxt">
    <h1>XM관리봇 · <span id="yr">2026</span> 크리스마스 케이크</h1>
-   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1222c</span></p>
+   <p class="hsub">PC이촌점 · 온라인·오프라인(특납 포함) 예약 · 단가 · 잔여 통합 현황 <span style="opacity:.6">v1225a</span></p>
   </div>
   <div class="hact">
    <span class="sync"><i class="dot" id="dot"></i><span id="syncT">연결 중…</span></span>
@@ -436,6 +438,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <div class="dsumbar" id="dsumbar"></div>
   <div class="tw"><table id="dtbl"><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
   <div id="dhours"></div>
+  <div id="dleft"></div>
  </section>
 
  <section class="sec" aria-labelledby="t2">
@@ -488,6 +491,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
   <div class="osync" id="oSync"></div>
   <div class="ochk" id="oChk"></div>
   <div class="tw"><table id="otbl"><thead><tr><th>픽업</th><th>주문채널</th><th class="l">주문상품</th><th>주문수량</th><th class="l">주문자명</th><th>주문자 연락처</th><th>배달/픽업 요청일</th><th>배달/픽업 요청시간</th><th class="l">비고</th><th></th></tr></thead><tbody id="otb"></tbody><tfoot id="otf"></tfoot></table></div>
+  <div id="oleft"></div>
   <p class="note">✔ 왼쪽 동그라미를 누르면 픽업 완료로 표시돼요 · 칸을 누르면 바로 고칠 수 있어요<br>🔒 명단은 관리자 비밀번호로 암호화해서 공유해요. 비밀번호로 한 번 로그인한 기기에서만 이름·연락처가 보여요.</p>
  </section>
 </main>
@@ -497,7 +501,7 @@ small.auto{margin-left:6px;font-size:10.5px;color:var(--mute);border:1px solid v
 <script>
 (function(){
 'use strict';
-const VER='1222c';
+const VER='1225a';
 try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&/^\w{3,12}$/.test(t)&&t!==VER&&!new RegExp('[?&]v='+t+'(&|$)').test(location.search)){const u=new URL(location.href);u.searchParams.set('v',t);location.replace(u.toString())}}).catch(()=>{})}catch(e){}
 const YEAR='2026';
 const DOC='xmas/'+YEAR;
@@ -643,6 +647,22 @@ function renderHours(R,days,td){const el=$('#dhours');if(!el)return;
   const ks=new Set(Object.keys(A).concat(Object.keys(Bm)));let diff=0;ks.forEach(k=>{if(N(A[k])!==N(Bm[k]))diff++});
   if(diff)warn='<div class="hhw">⚠ 위 표의 오프라인 오전·오후 수량이 주문 명단과 달라요 (명단에서 픽업 시간이나 주문을 고친 뒤 아직 안 맞췄어요). <button type="button" class="tbtn" id="hhFix">명단에 맞추기</button></div>'}
  el.innerHTML=warn+'<div class="hht">⏰ 시간 단위 픽업<span>주문 명단 기준 · 2시 30분 픽업은 2시 칸 · 색이 진할수록 많이 나가는 시간</span></div>'+(html||'<p class="hhn">이 날짜에는 주문 명단에 픽업이 없어요.</p>');const fx=$('#hhFix');if(fx)fx.onclick=()=>$('#dFromList').click()}
+// 남은 미픽업 예약 케이크: 날짜별·제품별 (주문 명단의 픽업 체크 기준, 숫자만 읽고 아무것도 저장하지 않아요)
+function renderLeft(el,days,ch,td){if(!el)return;
+ const LON=(OON&&OON.list)||[],LOFF=OOFF||[],L=(ch==='off'?[]:LON).concat(ch==='on'?[]:LOFF);
+ const T0='<div class="hht">📦 남은 미픽업 예약 케이크<span>아직 픽업 체크가 안 된 예약 수량이에요</span></div>';
+ if(!LON.length&&!LOFF.length){el.innerHTML=T0+'<p class="hhn">주문 명단이 보이는 기기에서만 나와요. (주문 명단 탭에서 로그인하거나 보기 링크로 열면 나와요)</p>';return}
+ const single=days.length===1,lab=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[new Date(d+'T00:00:00').getDay()]+')':'날짜 없음',z=v=>v?fmt(v):'';
+ const nm=n=>{const m=String(n).match(/^(\d{1,2})\s*(.*)$/);return m?'<span class="no">'+m[1].padStart(2,'0')+'</span>'+esc(m[2]):esc(n)};
+ const P={},left={};let A=0,K=0,LQ=0,LN=0,G=0;
+ L.forEach(o=>{const d=o.d||'';if(!days.includes(d))return;const id=itemId(o.p),k=id||'?'+o.p,q=N(o.q),g=P[k]=P[k]||{n:id?D.items[id].n:o.p,o:id?N(D.items[id].ord):99,a:0,p:0,l:0,d:{}};
+  g.a+=q;A+=q;if(PK[o.k]){g.p+=q;K+=q}else{g.l+=q;g.d[d]=(g.d[d]||0)+q;left[d]=(left[d]||0)+q;LQ+=q;LN++;if(o.gone)G+=q}});
+ const R=Object.values(P).filter(g=>g.l).sort((a,b)=>a.o-b.o||String(a.n).localeCompare(String(b.n)));
+ const head='<div class="hhd"><b>'+(single?lab(days[0])+(days[0]===td?' · 오늘':''):'전체 날짜')+' · 남은 케이크 '+fmt(LQ)+'개</b><span>미픽업 '+fmt(LN)+'건 · 예약 '+fmt(A)+'개 중 '+fmt(K)+'개 픽업 완료</span></div>';
+ let t;if(!A)t='<p class="hhn">이 날짜에는 예약이 없어요.</p>';else if(!R.length)t='<p class="hhn">✔ 남은 미픽업 케이크가 없어요. 모두 픽업됐어요.</p>';
+ else if(single)t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th>예약</th><th>픽업 완료</th><th class="lfh">남은 수량</th></tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td>'+z(g.a)+'</td><td>'+z(g.p)+'</td><td class="lfv">'+fmt(g.l)+'</td></tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(A)+'</td><td>'+fmt(K)+'</td><td>'+fmt(LQ)+'</td></tr></tfoot></table></div>';
+ else{const ds=days.filter(d=>left[d]);t='<div class="tw"><table class="hh lf"><thead><tr><th class="nm">제품</th><th class="lfh">합계</th>'+ds.map(d=>'<th>'+lab(d)+'</th>').join('')+'</tr></thead><tbody>'+R.map(g=>'<tr><td class="nm">'+nm(g.n)+'</td><td class="lfv">'+fmt(g.l)+'</td>'+ds.map(d=>'<td>'+z(g.d[d])+'</td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><td class="nm">합계</td><td>'+fmt(LQ)+'</td>'+ds.map(d=>'<td>'+fmt(left[d])+'</td>').join('')+'</tr></tfoot></table></div>'}
+ el.innerHTML=T0+head+t+(G?'<p class="hhn">이 중 '+fmt(G)+'개는 해피오더 엑셀에 없는 주문이에요. 취소된 주문일 수 있으니 확인해 주세요.</p>':'')}
 let DSEL=null;
 function renderDays(R){
  const B=D.byDay||{},O=offDay(),okk=k=>/^\d{4}-\d{2}-\d{2}(\|(am|pm))?$/.test(k);
@@ -657,7 +677,7 @@ function renderDays(R){
  if(DSEL&&!allDays.includes(DSEL))DSEL='';
  const lab=d=>{const x=new Date(d+'T00:00:00');return(+d.slice(5,7))+'/'+(+d.slice(8,10))+' ('+WD[x.getDay()]+')'};
  $('#dchips').innerHTML=allDays.length?'<button type="button" data-ds=""'+(DSEL===''?' class="on"':'')+'>전체 날짜</button>'+allDays.map(d=>'<button type="button" data-ds="'+d+'"'+(DSEL===d?' class="on"':'')+'>'+lab(d)+(d===td?' · 오늘':'')+'</button>').join(''):'';
- if(!allDays.length){$('#dhours').innerHTML='';$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
+ if(!allDays.length){$('#dhours').innerHTML='';$('#dleft').innerHTML='';$('#dsumbar').innerHTML='';$('#dth').innerHTML='';$('#dtf').innerHTML='';$('#dtb').innerHTML='<tr><td class="dempty" style="text-align:left">아직 날짜별 수량이 없어요.</td></tr>';return}
  const days=DSEL?[DSEL]:allDays,single=!!DSEL;
  const cols=[];days.forEach(d=>['am','pm'].forEach((hf,j)=>cols.push({d,hf,first:j===0})));
  const tc=c=>(c.d===td&&!single?' today':'')+(c.first?' dg':'')+' '+c.hf;
@@ -678,6 +698,7 @@ function renderDays(R){
  if(single){const a=col[0],p=col[1];$('#dsumbar').innerHTML='<div class="dsc am"><h4>☀️ '+lab(DSEL)+' 오전 픽업 (13시 전)</h4><div class="v num">'+fmt(a)+'<small>개</small></div></div><div class="dsc pm"><h4>🌙 '+lab(DSEL)+' 오후 픽업 (13시부터)</h4><div class="v num">'+fmt(p)+'<small>개</small></div></div><div class="dsc"><h4>이날 합계</h4><div class="v num">'+fmt(a+p)+'<small>개</small></div></div>'}
  else $('#dsumbar').innerHTML='';
  renderHours(R,days,td);
+ renderLeft($('#dleft'),DSEL?[DSEL]:allDays,DM==='all'?'':DM,td);
  $('#dayHint').textContent=(DM==='on'?'해피오더 온라인':DM==='off'?'특납·매장 예약 · 칸을 눌러 적어요':'온라인 + 오프라인')+' · 오전 = 13시 전(시간 없으면 오전)';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#dchips [data-ds]');if(!b)return;DSEL=b.dataset.ds;renderDays(rows());markCells()});
@@ -979,6 +1000,7 @@ function renderOrd(){
  $('#otb').innerHTML=h;
  const on=L.filter(o=>!o.off),off=L.filter(o=>o.off),sq=a=>a.reduce((s,o)=>s+o.q,0),pd=L.filter(o=>PK[o.k]);
  $('#otf').innerHTML=L.length?'<tr><td colspan="3" class="l">합계</td><td class="q">'+fmt(sq(L))+'</td><td colspan="6" class="l">온라인 '+fmt(on.length)+'건 '+fmt(sq(on))+'개 · 오프라인 '+fmt(off.length)+'건 '+fmt(sq(off))+'개 · 픽업 완료 '+fmt(pd.length)+'건 '+fmt(sq(pd))+'개</td></tr>':'';
+ {const nw=new Date(),td=nw.getFullYear()+'-'+String(nw.getMonth()+1).padStart(2,'0')+'-'+String(nw.getDate()).padStart(2,'0');renderLeft($('#oleft'),dv?[dv]:[...new Set(all.map(o=>o.d||''))].sort(),ch,td)}
  $('#oSum').textContent=(OON.file?'해피오더: '+OON.file.slice(0,40):'');
  markCells();renderSyncBar();renderCheck();if(PREV===null)PREV=snapNow();undoBtn();
 }
